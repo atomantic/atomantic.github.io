@@ -11,6 +11,22 @@
   },
   "videos": [
     {
+      "slug": "hold-still",
+      "type": "music-video",
+      "title": "Hold Still",
+      "year": 2026,
+      "date": "2026-11-27",
+      "description": "One hot July night in 1986: two bikes, cheap point-and-shoot cameras, and nobody knowing where you were until dawn.",
+      "youtube": "oPJ-vNSrlrU",
+      "featured": true,
+      "links": {
+        "youtube": "https://youtu.be/oPJ-vNSrlrU",
+        "x": "https://x.com/antic/status/2126404961475207293",
+        "suno": "https://suno.com/song/4814f7eb-9496-4d63-854e-2d80dcf3d70d",
+        "tiktok": "https://www.tiktok.com/t/ZPNPLtaE3/"
+      }
+    },
+    {
       "slug": "night-beats",
       "type": "music-video",
       "title": "Night Beats",
@@ -18,7 +34,6 @@
       "date": "2026-11-19",
       "description": "One roll of film from one night, and the one frame on it she didn't take.",
       "youtube": "OG0PXKUJIE8",
-      "featured": true,
       "links": {
         "youtube": "https://youtu.be/OG0PXKUJIE8",
         "x": "https://x.com/antic/status/2123329323860144451",
