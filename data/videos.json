@@ -11,6 +11,21 @@
   },
   "videos": [
     {
+      "slug": "born-too-soon",
+      "type": "music-video",
+      "title": "Born Too Soon",
+      "year": 2026,
+      "date": "2026-12-12",
+      "description": "The hardest part of imagining a place to live on the moon was deciding what to take there. I took two chairs from a waiting room. Ellis and June spend much of “Born Too Soon” apart. One keeps a seat free. The other listens to a cassette. They each have a picture of the person they miss. When the same seats turn up on the moon, there’s finally room for both of them.",
+      "youtube": "bS_UzKOOTSk",
+      "featured": true,
+      "links": {
+        "youtube": "https://youtu.be/bS_UzKOOTSk",
+        "suno": "https://suno.com/song/fa35a293-dd1a-403d-bc60-f21a29e6b273",
+        "tiktok": "https://www.tiktok.com/@atomantic/video/7718556346953600269"
+      }
+    },
+    {
       "slug": "hold-still",
       "type": "music-video",
       "title": "Hold Still",
@@ -18,7 +33,6 @@
       "date": "2026-11-27",
       "description": "This was one of my favorite songs to make--again, had to write all the lyrics myself because AI is rubbish at that and the track took dozens of iterations and guidance and samples on suno to create the tune. I poured a ton of time into directing and cutting this music video. 82 shots culled from over 2,000 frames and clips across gpt-image, grok, seedance, seedvr upscale. Some of the 1 second shots took 2-3 hours and dozens of iterations including creating 3D models to get the renders to behave using codex, claude, gemini. I still have a dozen little complaints with it (these tools are still nowhere near ready to render someone using a camera naturally or keep things truly consistent), but it is at the point where it is time to wrap it, share it, and move on to the next one.",
       "youtube": "tlVQSnCGTVA",
-      "featured": true,
       "links": {
         "youtube": "https://youtu.be/tlVQSnCGTVA",
         "x": "https://x.com/antic/status/2128285123741434010",
