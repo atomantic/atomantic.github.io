@@ -541,6 +541,20 @@ body::before {
 
 /* ---------- Link pills ---------- */
 
+.listen {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.listen .links {
+  margin: 0;
+}
+.listen .links a {
+  padding-inline: 12px;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
