@@ -11,6 +11,19 @@
   },
   "videos": [
     {
+      "slug": "the-silk-star",
+      "type": "music-video",
+      "title": "The Silk Star",
+      "year": 2026,
+      "date": "2026-12-20",
+      "description": "Who was the first person you saw doing something that made you think, “I want to do that”? My daughter suggested I make a music video about circus performers, which spawned this idea.",
+      "youtube": "TupPO29KIAY",
+      "featured": true,
+      "links": {
+        "youtube": "https://youtu.be/TupPO29KIAY"
+      }
+    },
+    {
       "slug": "born-too-soon",
       "type": "music-video",
       "title": "Born Too Soon",
@@ -18,7 +31,6 @@
       "date": "2026-12-12",
       "description": "What did you think the future would be like when you were a kid? Did you imagine jetpacks, houses on the moon? Are we in the singularity or is the future always out of reach?",
       "youtube": "bS_UzKOOTSk",
-      "featured": true,
       "links": {
         "youtube": "https://youtu.be/bS_UzKOOTSk",
         "x": "https://x.com/antic/status/2132135958262735107",
