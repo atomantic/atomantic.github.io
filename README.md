@@ -2,10 +2,12 @@
 
 Adam Eivy's portfolio of music videos and short films, live at https://adameivy.com.
 
-It is a static site with no build step: `index.html` (work), `statement.html` (artist
-statement and bio), `assets/site.css`, `assets/site.js` and the catalog in `data/videos.json`.
-The home page opens on the work: a player with the selected project's details and a strip
-of every project, all in the first screen, then an index of everything released.
+It is a static site: `index.html` (work), `statement.html` (artist statement, bio and press),
+`assets/site.css`, `assets/site.js` and the catalog in `data/videos.json`. On deploy,
+`tools/build.mjs` (plain Node, no dependencies) adds a page for every video at
+`/videos/<slug>/` with its own share preview, and points the home page's share image at the
+featured video. The home page opens on the player and a grid of every project, then the
+Start here picks and behind-the-scenes links.
 
 ## Add a video or film
 
@@ -32,29 +34,33 @@ Open `data/videos.json`, copy an entry to the top of `videos`, and fill it in:
 ```
 
 - Order in the file is the order on the page, so put the newest first.
-- `type` is `music-video` or `short-film`. Each type is numbered by release (oldest is No. 01)
-  and gets its own group in the index; short films show "in production" until the first one
-  is added.
+- `type` is `music-video` or `short-film`. Each type is numbered by release (oldest is No. 01),
+  separately; the grid shows a "First short film" placeholder until one is added.
 - `youtube` is the video id and drives both the inline player and the thumbnail. For a
   self-hosted file use `video` (an .mp4 URL) plus `poster` instead.
 - `featured: true` puts that entry in the hero. Without it, the first entry is used.
-- Optional: `artist`, `runtime`, `credits`, `poster`. Supported `links` keys: `youtube`, `x`,
+- `slug` is required and becomes the video's address, so don't change it after release.
+- Add `spotify` and `appleMusic` track links when the song is out. Without them those buttons
+  open the artist page.
+- Optional: `runtime` ("3:42"), `credits` (defaults to "Directed by Adam Eivy. Music by
+  atomantic."), `poster`. Lyrics go in `data/lyrics/<slug>.txt`. Supported `links` keys: `youtube`, `x`,
   `spotify`, `appleMusic`, `suno`, `bandcamp`, `soundcloud`, `tiktok`, `instagram`, `vimeo`.
+- `startHere` at the top of the file holds the picks in the Start here row.
 - `channel` at the top of the file sets where every Subscribe and Follow button points.
 
 ## Run locally
 
 ```
-python3 -m http.server 8000
+node tools/build.mjs
+python3 -m http.server 8000 --directory _site
 ```
 
-Then open http://localhost:8000 (the catalog is loaded with `fetch`, so opening the file
-directly won't work).
+Then open http://localhost:8000 (opening the files directly won't work).
 
 ## Deploy
 
-GitHub Pages serves the `public` branch. The `Deploy to GitHub Pages` workflow copies `dev`
-onto `public` on every push to `dev`, so merging a pull request into `dev` publishes it. You can
+GitHub Pages serves the `public` branch. The `Deploy to GitHub Pages` workflow builds
+`dev` and commits the result to `public` on every push to `dev`, so merging a pull request into `dev` publishes it. You can
 also run the workflow by hand from the Actions tab.
 
 ## Classic portfolio

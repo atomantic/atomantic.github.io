@@ -1,6 +1,6 @@
 # Publishes the site whenever dev changes.
-# GitHub Pages serves the `public` branch, and the site has no build step,
-# so each deploy is a commit on `public` whose files match `dev` exactly.
+# GitHub Pages serves the `public` branch. Each deploy runs tools/build.mjs and commits
+# its output (_site: the site plus a page per video) onto `public`.
 name: Deploy to GitHub Pages
 
 on:
@@ -23,14 +23,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Commit dev's files onto public
+      - name: Build the site
+        run: node tools/build.mjs
+
+      - name: Commit the built site onto public
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin public
-          tree=$(git rev-parse "HEAD^{tree}")
+          # A separate index keeps the checkout untouched. `public` keeps its own .github
+          # folder, because this job's token may not change workflow files.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/public-index"
+          git --work-tree=_site add --force --all .
+          if git rev-parse -q --verify "origin/public:.github" >/dev/null; then
+            git read-tree --prefix=.github/ "origin/public:.github"
+          fi
+          tree=$(git write-tree)
           if [ "$tree" = "$(git rev-parse "origin/public^{tree}")" ]; then
-            echo "public already matches dev"
+            echo "public is already up to date"
             exit 0
           fi
           commit=$(git commit-tree "$tree" -p origin/public -m "Built from ${GITHUB_SHA::7} on branch dev")

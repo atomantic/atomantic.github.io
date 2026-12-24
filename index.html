@@ -12,7 +12,8 @@
     <meta property="og:title" content="Adam Eivy" />
     <meta property="og:description" content="We make art to dream bigger. Music videos and short films by Adam Eivy." />
     <meta property="og:url" content="https://adameivy.com/" />
-    <meta property="og:image" content="https://i.ytimg.com/vi/l4O27yxXgek/maxresdefault.jpg" />
+    <!-- og:image is set to the featured video by tools/build.mjs -->
+    <meta property="og:image" content="https://i.ytimg.com/vi/TupPO29KIAY/maxresdefault.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@antic" />
     <meta name="twitter:creator" content="@antic" />
@@ -35,8 +36,8 @@
         <a class="wordmark" href="./" aria-label="Adam Eivy, home"><span>Adam</span> <span>Eivy</span></a>
         <nav class="nav" aria-label="Sections">
           <a href="#work">Work</a>
-          <a href="#index">Index</a>
-          <a href="statement.html">Statement</a>
+          <a href="#start">Start here</a>
+          <a href="/statement.html">Statement</a>
         </nav>
         <div class="follow">
           <a class="btn btn--yt" data-cta-yt href="https://www.youtube.com/@atomantic?sub_confirmation=1" target="_blank" rel="noopener" aria-label="Subscribe on YouTube">
@@ -55,27 +56,59 @@
           <h1 class="lead__title" id="lead-title">We make art to <em>dream bigger.</em></h1>
           <p class="lead__side">
             <span>Music videos and short films by Adam Eivy, Seattle.</span>
-            <a class="text-link" href="statement.html">Artist statement</a>
+            <a class="text-link" href="/statement.html">Artist statement</a>
           </p>
-          <nav class="listen" aria-label="Listen to atomantic">
-            <span class="label" aria-hidden="true">Listen</span>
-            <ul class="links">
-              <li><a href="https://open.spotify.com/artist/19RqPsiHt02T8POTbS9MDr" rel="me noopener" target="_blank">Spotify</a></li>
-              <li><a href="https://music.apple.com/us/artist/atomantic/6819566059" rel="me noopener" target="_blank">Apple Music</a></li>
-              <li><a href="https://music.amazon.com/artists/B0HM3XH2G8" rel="me noopener" target="_blank">Amazon Music</a></li>
-              <li><a href="https://music.youtube.com/playlist?list=PLEI3Kub355C0" rel="noopener" target="_blank">YouTube Music</a></li>
-            </ul>
-          </nav>
         </div>
         <div class="stage" id="stage"></div>
+        <nav class="listen" aria-label="Listen to atomantic">
+          <span class="label" aria-hidden="true">Listen to every track</span>
+          <ul class="links">
+            <li><a href="https://open.spotify.com/artist/19RqPsiHt02T8POTbS9MDr" rel="me noopener" target="_blank">Spotify</a></li>
+            <li><a href="https://music.apple.com/us/artist/atomantic/6819566059" rel="me noopener" target="_blank">Apple Music</a></li>
+            <li><a href="https://music.amazon.com/artists/B0HM3XH2G8" rel="me noopener" target="_blank">Amazon Music</a></li>
+            <li><a href="https://music.youtube.com/playlist?list=PLEI3Kub355C0" rel="noopener" target="_blank">YouTube Music</a></li>
+          </ul>
+        </nav>
       </section>
 
-      <section class="index" id="index" aria-labelledby="index-title">
+      <section class="start" id="start" aria-labelledby="start-title">
         <div class="section-head">
-          <h2 class="section-title" id="index-title">Index</h2>
-          <p class="section-note">Everything released so far, newest first. Select a title to play it.</p>
+          <h2 class="section-title" id="start-title">Start here</h2>
+          <p class="section-note">New to the work? Begin with these three.</p>
         </div>
-        <ol class="index__list" id="index-list"></ol>
+        <ul class="picks" id="picks"></ul>
+      </section>
+
+      <section class="making" id="making" aria-labelledby="making-title">
+        <div class="section-head">
+          <h2 class="section-title" id="making-title">Behind the scenes</h2>
+        </div>
+        <ul class="making__list">
+          <li>
+            <a href="https://antic.substack.com/p/music-video-production" target="_blank" rel="noopener">
+              <span class="making__title">How the first four videos were made</span>
+              <span class="making__note">From lyric to final cut, step by step, on Substack.</span>
+            </a>
+          </li>
+          <li>
+            <a href="/videos/hold-still/">
+              <span class="making__title">82 shots from over 2,000 frames</span>
+              <span class="making__note">What it took to direct and cut Hold Still.</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://x.com/antic/status/2102278546316267866" target="_blank" rel="noopener">
+              <span class="making__title">The reply that became a song</span>
+              <span class="making__note">The X post that started You Are the Room.</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/atomantic/PortOS" target="_blank" rel="noopener">
+              <span class="making__title">PortOS</span>
+              <span class="making__note">The open source creative system behind every video.</span>
+            </a>
+          </li>
+        </ul>
       </section>
 
       <aside class="follow-band" aria-labelledby="follow-title">
@@ -104,7 +137,7 @@
             Adam Eivy is a Seattle artist and technologist who writes songs and builds the videos
             for them in PortOS, his own open source creative system. The process is written up on
             <a href="https://antic.substack.com/p/music-video-production" target="_blank" rel="noopener">Substack</a>,
-            and the <a href="statement.html">artist statement</a> says why. Earlier work in software,
+            and the <a href="/statement.html">artist statement</a> says why. Earlier work in software,
             comics and card games is on the <a href="classic.html">classic portfolio</a>.
           </p>
           <ul class="social" aria-label="Elsewhere">
