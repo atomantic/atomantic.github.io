@@ -141,8 +141,10 @@
   function playerNode(v) {
     if (v.youtube) {
       var params = "autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+      // Not youtube-nocookie.com: on desktop Chrome its player stalls after a seek or once the
+      // first ~30 seconds of buffer run out (Dec 2026). The same embed on youtube.com plays through.
       return el("iframe", {
-        src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.youtube) + "?" + params,
+        src: "https://www.youtube.com/embed/" + encodeURIComponent(v.youtube) + "?" + params,
         title: v.title + " (video)",
         allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
         allowfullscreen: true,
