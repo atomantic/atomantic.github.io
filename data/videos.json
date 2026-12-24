@@ -1,5 +1,5 @@
 {
-  "_readme": "Catalog for adameivy.com. Videos show in the order listed, so put the newest first. To add one, copy an entry, change the fields and push. `type` is \"music-video\" or \"short-film\". `youtube` is the 11-character video id (the part after youtu.be/); it plays inline and supplies the thumbnail. For a self-hosted file use `video` (an .mp4 URL) and `poster` instead. With neither, the player links out to the X post. `date` (YYYY-MM-DD) is optional. Every key in `links` is optional (without a `spotify` or `appleMusic` track link, that button opens the artist page from `channel`); extra links go in `links.other` as {\"label\", \"url\"}. Set `featured: true` on the one to show large at the top (otherwise the first entry is used).",
+  "_readme": "Catalog for adameivy.com. Videos show in the order listed, so put the newest first. To add one, copy an entry, change the fields and push. `type` is \"music-video\" or \"short-film\". `youtube` is the 11-character video id (the part after youtu.be/); it plays inline and supplies the thumbnail. For a self-hosted file use `video` (an .mp4 URL) and `poster` instead. With neither, the player links out to the X post. `date` (YYYY-MM-DD) is optional. Every key in `links` is optional (without a `spotify` or `appleMusic` track link, that button opens the artist page from `channel`); extra links go in `links.other` as {\"label\", \"url\"}. Set `featured: true` on the one to show large at the top (otherwise the first entry is used). `startHere` lists the picks in the Start here row: `slug`, a one-line `note`, and `still` (maxres1, maxres2 or maxres3, frames YouTube takes from the video).",
   "channel": {
     "youtube": "https://www.youtube.com/@atomantic",
     "youtubeSubscribe": "https://www.youtube.com/@atomantic?sub_confirmation=1",
@@ -9,6 +9,23 @@
     "spotify": "https://open.spotify.com/artist/19RqPsiHt02T8POTbS9MDr",
     "appleMusic": "https://music.apple.com/us/artist/atomantic/6819566059"
   },
+  "startHere": [
+    {
+      "slug": "hold-still",
+      "note": "A favorite to make: 82 shots culled from over 2,000 frames and clips.",
+      "still": "maxres1"
+    },
+    {
+      "slug": "the-cutting-room-floor",
+      "note": "The one that took the most iterations, and the most new tooling.",
+      "still": "maxres3"
+    },
+    {
+      "slug": "nein-nicht-nie",
+      "note": "A tickled two-year-old's protest, turned into a chorus.",
+      "still": "maxres2"
+    }
+  ],
   "videos": [
     {
       "slug": "the-silk-star",
@@ -16,12 +33,14 @@
       "title": "The Silk Star",
       "year": 2026,
       "date": "2026-12-20",
+      "runtime": "3:00",
       "description": "Who was the first person you saw doing something that made you think, “I want to do that”? My daughter suggested I make a music video about circus performers, which spawned this idea.",
       "youtube": "TupPO29KIAY",
       "featured": true,
       "links": {
         "youtube": "https://youtu.be/TupPO29KIAY",
-        "x": "https://x.com/antic/status/2134708492267389024"
+        "x": "https://x.com/antic/status/2134708492267389024",
+        "appleMusic": "https://music.apple.com/us/album/the-silk-star/6849949324?i=6849949325"
       }
     },
     {
@@ -30,13 +49,16 @@
       "title": "Born Too Soon",
       "year": 2026,
       "date": "2026-12-12",
+      "runtime": "3:10",
+      "credits": "Written and directed by Adam Eivy. Music by atomantic.",
       "description": "What did you think the future would be like when you were a kid? Did you imagine jetpacks, houses on the moon? Are we in the singularity or is the future always out of reach?",
       "youtube": "bS_UzKOOTSk",
       "links": {
         "youtube": "https://youtu.be/bS_UzKOOTSk",
         "x": "https://x.com/antic/status/2132135958262735107",
         "suno": "https://suno.com/song/fa35a293-dd1a-403d-bc60-f21a29e6b273",
-        "tiktok": "https://www.tiktok.com/@atomantic/video/7718556346953600269"
+        "tiktok": "https://www.tiktok.com/@atomantic/video/7718556346953600269",
+        "appleMusic": "https://music.apple.com/us/album/born-too-soon/6846554989?i=6846554990"
       }
     },
     {
@@ -45,13 +67,17 @@
       "title": "Hold Still",
       "year": 2026,
       "date": "2026-11-27",
+      "runtime": "3:30",
+      "credits": "Directed and edited by Adam Eivy. Music by atomantic.",
       "description": "This was one of my favorite songs to make--again, had to write all the lyrics myself because AI is rubbish at that and the track took dozens of iterations and guidance and samples on suno to create the tune. I poured a ton of time into directing and cutting this music video. 82 shots culled from over 2,000 frames and clips across gpt-image, grok, seedance, seedvr upscale. Some of the 1 second shots took 2-3 hours and dozens of iterations including creating 3D models to get the renders to behave using codex, claude, gemini. I still have a dozen little complaints with it (these tools are still nowhere near ready to render someone using a camera naturally or keep things truly consistent), but it is at the point where it is time to wrap it, share it, and move on to the next one.",
       "youtube": "tlVQSnCGTVA",
       "links": {
         "youtube": "https://youtu.be/tlVQSnCGTVA",
         "x": "https://x.com/antic/status/2128285123741434010",
         "suno": "https://suno.com/song/4814f7eb-9496-4d63-854e-2d80dcf3d70d",
-        "tiktok": "https://www.tiktok.com/t/ZPNPLtaE3/"
+        "tiktok": "https://www.tiktok.com/t/ZPNPLtaE3/",
+        "appleMusic": "https://music.apple.com/us/album/hold-still/6839801782?i=6839801783",
+        "spotify": "https://open.spotify.com/album/3ZCokd9FrVsuiHs34qYk9s"
       }
     },
     {
@@ -60,12 +86,14 @@
       "title": "Night Beats",
       "year": 2026,
       "date": "2026-11-19",
+      "runtime": "2:59",
       "description": "One roll of film from one night, and the one frame on it she didn't take.",
       "youtube": "OG0PXKUJIE8",
       "links": {
         "youtube": "https://youtu.be/OG0PXKUJIE8",
         "x": "https://x.com/antic/status/2123329323860144451",
-        "suno": "https://suno.com/song/d9008805-788d-4931-ac73-13e31300b5d5"
+        "suno": "https://suno.com/song/d9008805-788d-4931-ac73-13e31300b5d5",
+        "appleMusic": "https://music.apple.com/us/album/night-beats/6836710881?i=6836710882"
       }
     },
     {
@@ -74,11 +102,13 @@
       "title": "Dream Tape",
       "year": 2026,
       "date": "2026-11-14",
+      "runtime": "2:50",
       "description": "The more I create, the better dreams I have.",
       "youtube": "l4O27yxXgek",
       "links": {
         "youtube": "https://youtu.be/l4O27yxXgek",
-        "x": "https://x.com/antic/status/2121489459573309612"
+        "x": "https://x.com/antic/status/2121489459573309612",
+        "appleMusic": "https://music.apple.com/us/album/dream-tape/6834715767?i=6834715769"
       }
     },
     {
@@ -87,11 +117,13 @@
       "title": "Nein, Nicht, Nie",
       "year": 2026,
       "date": "2026-11-12",
+      "runtime": "2:42",
       "description": "When we lived in Germany, my two-year-old, in fits of uncontrollable laughter upon being tickled, would scream ‘Nein! Nicht! Nie!’, which inspired the lyrics. Now that she’s an adult and learning more languages, I was mulling this over, started toying with the chorus, and away it went. This required a lot of human-written lyrics by hand and dozens of iterations to get the sound right. Fable 5.2 helped animate this in Blender.",
       "youtube": "v-7wv3LiV9Y",
       "links": {
         "youtube": "https://youtu.be/v-7wv3LiV9Y",
-        "x": "https://x.com/antic/status/2120993942653259838"
+        "x": "https://x.com/antic/status/2120993942653259838",
+        "appleMusic": "https://music.apple.com/us/album/nein-nicht-nie/6834172808?i=6834172809"
       }
     },
     {
@@ -100,11 +132,13 @@
       "title": "Doodle Drop",
       "year": 2026,
       "date": "2026-11-04",
-      "description": "",
+      "runtime": "3:40",
+      "description": "Shake that fluff and never stop.",
       "youtube": "zM9K3FXWx5E",
       "links": {
         "youtube": "https://youtu.be/zM9K3FXWx5E",
-        "x": "https://x.com/antic/status/2118108415742636042"
+        "x": "https://x.com/antic/status/2118108415742636042",
+        "appleMusic": "https://music.apple.com/us/album/doodle-drop-ultimate-mix/6830996243?i=6830996244"
       }
     },
     {
@@ -113,6 +147,7 @@
       "title": "The Cutting Room Floor",
       "year": 2026,
       "date": "2026-10-16",
+      "runtime": "4:18",
       "description": "The video that took the most iterations, and produced the most new tooling in PortOS along the way. The starting idea came from a Facebook reply to Scale of the Universe.",
       "youtube": "gRYIcpNLjfg",
       "links": {
@@ -129,6 +164,7 @@
       "title": "Scale of the Universe",
       "year": 2026,
       "date": "2026-10-09",
+      "runtime": "3:42",
       "description": "Arrived while falling asleep, by way of Accelerando and the question of what a human-readable signal in SETI would even look like. Many shots were re-rendered and reordered before it felt right.",
       "youtube": "-fF36SjSjyo",
       "links": {
@@ -145,6 +181,7 @@
       "title": "You Are the Room",
       "year": 2026,
       "date": "2026-10-06",
+      "runtime": "4:40",
       "description": "Grew out of a reply on X to a critique of the Chinese Room argument: what if the room itself is what holds the knowledge?",
       "youtube": "jEHPFXi792M",
       "links": {
@@ -167,6 +204,7 @@
       "title": "Gain of Function",
       "year": 2026,
       "date": "2026-09-30",
+      "runtime": "3:24",
       "description": "Written after a long drive, thinking about wet labs and AI safety. The first voice memo was recorded on the side of the road.",
       "youtube": "XQgSZGIOleg",
       "links": {

@@ -1,8 +1,9 @@
-/* Adam Eivy portfolio: renders data/videos.json into the page and plays videos inline. */
+/* Adam Eivy portfolio: renders data/videos.json into the page and plays videos inline.
+   Runs on the home page (#stage) and on each video's own page (#player). */
 (function () {
   "use strict";
 
-  var CATALOG_URL = "data/videos.json";
+  var CATALOG_URL = "/data/videos.json";
 
   // Platform metadata for link pills, in display order.
   var PLATFORMS = [
@@ -72,6 +73,19 @@
     );
   }
 
+  function pageOf(v) {
+    return "/videos/" + slugOf(v) + "/";
+  }
+
+  // Real links that also work in place: new-tab clicks keep their normal behavior.
+  function onPlainClick(a, fn) {
+    a.addEventListener("click", function (e) {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      fn();
+    });
+  }
+
   function toast(msg) {
     var t = document.getElementById("toast");
     if (!t) return;
@@ -85,43 +99,48 @@
 
   // ---------- Media ----------
 
-  function posterNode(v) {
+  function ytThumb(v, name) {
+    return "https://i.ytimg.com/vi/" + v.youtube + "/" + name + ".jpg";
+  }
+
+  // `small` is for grid tiles: mqdefault is 320px wide and sddefault 640px (its bars are cropped by the tile).
+  function posterNode(v, small) {
     if (v.poster) {
       return el("img", { src: v.poster, alt: "", loading: "lazy", decoding: "async" });
     }
     if (v.youtube) {
       var img = el("img", {
-        src: "https://i.ytimg.com/vi/" + v.youtube + "/maxresdefault.jpg",
+        src: ytThumb(v, small ? "mqdefault" : "maxresdefault"),
+        srcset: small ? ytThumb(v, "mqdefault") + " 320w, " + ytThumb(v, "sddefault") + " 640w" : null,
+        sizes: small ? "(max-width: 480px) 46vw, 200px" : null,
         alt: "",
-        loading: "lazy",
+        loading: small ? "lazy" : "eager",
         decoding: "async"
       });
-      img.addEventListener("load", function () {
-        // YouTube serves a 120px grey placeholder when maxres doesn't exist.
-        if (img.naturalWidth > 0 && img.naturalWidth < 200 && !img.dataset.fallback) {
-          img.dataset.fallback = "1";
-          img.src = "https://i.ytimg.com/vi/" + v.youtube + "/hqdefault.jpg";
-        }
-      });
-      img.addEventListener("error", function () {
+      var fallback = function () {
         if (img.dataset.fallback) {
           img.style.visibility = "hidden";
           return;
         }
         img.dataset.fallback = "1";
-        img.src = "https://i.ytimg.com/vi/" + v.youtube + "/hqdefault.jpg";
+        img.removeAttribute("srcset");
+        img.src = ytThumb(v, "hqdefault");
+      };
+      img.addEventListener("load", function () {
+        // YouTube serves a 120px grey placeholder when a size doesn't exist.
+        if (img.naturalWidth > 0 && img.naturalWidth <= 120 && !img.dataset.fallback) fallback();
       });
+      img.addEventListener("error", fallback);
       return img;
     }
-    var gen = el("div", { class: "poster-gen", style: "--h:" + hashHue(v.title || "") }, [
+    return el("div", { class: "poster-gen", style: "--h:" + hashHue(v.title || "") }, [
       el("span", { text: v.title || "" })
     ]);
-    return gen;
   }
 
   function playerNode(v) {
     if (v.youtube) {
-      var params = "autoplay=1&rel=0&playsinline=1&modestbranding=1";
+      var params = "autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
       return el("iframe", {
         src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.youtube) + "?" + params,
         title: v.title + " (video)",
@@ -143,13 +162,60 @@
     return null;
   }
 
+  // The YouTube player API is loaded on the first play, only to learn when a video ends.
+  // If it can't load, the video still plays and the end card is simply skipped.
+  var ytApi = null;
+  function loadYtApi() {
+    if (ytApi) return ytApi;
+    ytApi = new Promise(function (resolve) {
+      if (window.YT && window.YT.Player) return resolve(window.YT);
+      var before = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (before) before();
+        resolve(window.YT);
+      };
+      document.head.appendChild(el("script", { src: "https://www.youtube.com/iframe_api", async: true }));
+    });
+    return ytApi;
+  }
+
+  function onEnded(player, done) {
+    if (player.tagName === "VIDEO") {
+      player.addEventListener("ended", done);
+      return;
+    }
+    loadYtApi().then(function (YT) {
+      if (!player.isConnected) return;
+      new YT.Player(player, {
+        events: {
+          onStateChange: function (e) {
+            if (e.data === 0 && player.isConnected) done(); // 0 = ended
+          }
+        }
+      });
+    });
+  }
+
   function stopPlaying() {
     if (!playing) return;
     playing.restore();
     playing = null;
   }
 
-  function buildMedia(v) {
+  function followButtons() {
+    return el("div", { class: "follow" }, [
+      el("a", { class: "btn btn--yt", href: channel.youtubeSubscribe || channel.youtube, target: "_blank", rel: "noopener" }, [
+        icon("i-youtube"), el("span", { text: "Subscribe" })
+      ]),
+      el("a", { class: "btn btn--x", href: channel.xFollow || channel.x, target: "_blank", rel: "noopener" }, [
+        icon("i-x"), el("span", { text: "Follow @antic" })
+      ])
+    ]);
+  }
+
+  // `next` is { video, go }: the project offered when this one ends, and an optional
+  // function that plays it in place. Without `go` the card links to its page.
+  function buildMedia(v, next) {
     var media = el("div", { class: "media" });
     var canPlay = !!(v.youtube || v.video);
 
@@ -158,7 +224,7 @@
       media.classList.remove("is-playing");
       if (canPlay) {
         var btn = el("button", { type: "button", class: "media__play", "aria-label": "Play " + v.title }, [
-          el("span", { class: "play-badge" }, [icon("i-play"), el("span", { text: "Play" })])
+          el("span", { class: "play-badge" }, [icon("i-play"), el("span", { text: "Play" }), v.runtime ? el("span", { class: "play-badge__time", text: v.runtime }) : null])
         ]);
         btn.addEventListener("click", play);
         media.appendChild(btn);
@@ -174,20 +240,53 @@
         );
       }
       media.appendChild(posterNode(v));
-      if (v.runtime) {
-        media.appendChild(el("span", { class: "media__runtime label", text: v.runtime }));
+    }
+
+    function showEndCard() {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      var hadFocus = media.contains(document.activeElement);
+      playing = null;
+      media.textContent = "";
+      media.classList.remove("is-playing");
+      media.classList.add("is-ended");
+      var first = null;
+      var up = null;
+      if (next) {
+        first = el("a", { class: "endcard__next", href: pageOf(next.video) }, [
+          el("span", { class: "endcard__img" }, [posterNode(next.video, true), el("span", { class: "endcard__icon" }, [icon("i-play")])]),
+          el("span", { class: "endcard__text" }, [
+            el("span", { class: "label", text: "Up next" }),
+            el("span", { class: "endcard__title", text: next.video.title })
+          ])
+        ]);
+        if (next.go) onPlainClick(first, next.go);
+        up = first;
       }
+      var replay = el("button", { type: "button", class: "endcard__replay label", text: "Replay" });
+      replay.addEventListener("click", play);
+      media.appendChild(posterNode(v));
+      media.appendChild(el("div", { class: "endcard" }, [
+        up,
+        el("div", { class: "endcard__follow" }, [
+          el("p", { class: "endcard__ask", text: "Liked it? See the next one first." }),
+          followButtons()
+        ]),
+        replay
+      ]));
+      if (hadFocus) (first || replay).focus({ preventScroll: true });
     }
 
     function play() {
       stopPlaying();
+      media.classList.remove("is-ended");
       var player = playerNode(v);
       if (!player) return;
       media.textContent = "";
       media.classList.add("is-playing");
       media.appendChild(player);
       playing = { media: media, restore: renderPoster };
-      if (player.tagName === "IFRAME") player.focus();
+      if (player.tagName === "IFRAME") player.focus({ preventScroll: true });
+      onEnded(player, showEndCard);
     }
 
     renderPoster();
@@ -239,7 +338,7 @@
 
     var share = el("button", { type: "button", class: "copy" }, [icon("i-share"), el("span", { text: "Share" })]);
     share.addEventListener("click", function () {
-      var url = location.origin + location.pathname + "#" + slugOf(v);
+      var url = location.origin + pageOf(v);
       if (navigator.share) {
         navigator.share({ title: v.title + " by Adam Eivy", url: url }).catch(function () {});
       } else if (navigator.clipboard) {
@@ -264,7 +363,6 @@
     if (v.year) bits.push(String(v.year));
     else if (v.date) bits.push(String(v.date).slice(0, 4));
     if (v.runtime) bits.push(v.runtime);
-    if (v.credits) bits.push(v.credits);
     return bits.join("  ·  ");
   }
 
@@ -299,6 +397,8 @@
     var next = el("button", { type: "button", class: "nav-btn", "aria-label": "Next project" }, [icon("i-next")]);
     var meta = el("p", { class: "stage__meta label" });
     var desc = el("p", { class: "stage__desc" });
+    var more = el("button", { type: "button", class: "more", "aria-expanded": "false", text: "Read more" });
+    var page = el("a", { class: "text-link stage__page", text: "More about this video" });
     var linksSlot = el("div", { class: "stage__links" });
     var strip = el("ol", { class: "strip", "aria-label": "All projects" });
 
@@ -306,7 +406,7 @@
       el("div", { class: "stage__eyebrow" }, [no, kind]),
       el("div", { class: "stage__titlerow" }, [title, el("div", { class: "stage__arrows" }, [prev, next])])
     ]);
-    var detail = el("div", { class: "stage__detail", "aria-live": "polite" }, [meta, desc, linksSlot]);
+    var detail = el("div", { class: "stage__detail", "aria-live": "polite" }, [meta, desc, el("p", { class: "stage__more" }, [more, page]), linksSlot]);
     var rail = el("div", { class: "stage__rail" }, [strip]);
 
     root.appendChild(mediaSlot);
@@ -315,29 +415,63 @@
     root.appendChild(detail);
 
     videos.forEach(function (v, i) {
-      var btn = el("button", { type: "button", class: "thumb", "aria-label": "Show " + v.title }, [
-        el("span", { class: "thumb__img" }, [posterNode(v)]),
+      var btn = el("a", { class: "thumb", href: pageOf(v), "aria-label": "Play " + v.title }, [
+        el("span", { class: "thumb__img" }, [posterNode(v, true)]),
         el("span", { class: "thumb__no label", text: "No. " + pad(v._no) + (v.year ? "  ·  " + v.year : "") }),
         el("span", { class: "thumb__title", text: v.title })
       ]);
-      btn.addEventListener("click", function () {
-        select(i);
+      onPlainClick(btn, function () {
+        select(i, { play: true });
+        showPlayer();
       });
       thumbs.push(btn);
       strip.appendChild(el("li", null, [btn]));
     });
 
+    if (!videos.some(function (v) { return v.type === "short-film"; })) {
+      strip.appendChild(el("li", { class: "thumb thumb--soon" }, [
+        el("span", { class: "thumb__img" }, [el("span", { text: "Short film" })]),
+        el("span", { class: "thumb__no label", text: "In production" }),
+        el("span", { class: "thumb__title", text: "First short film" })
+      ]));
+    }
+
+    more.addEventListener("click", function () {
+      var open = desc.classList.toggle("is-open");
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? "Read less" : "Read more";
+    });
+    function fitDescription() {
+      if (desc.classList.contains("is-open")) return;
+      more.hidden = desc.scrollHeight <= desc.clientHeight + 2;
+    }
+    window.addEventListener("resize", fitDescription);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDescription);
+
+    // Bring the player into view when it is above or below the visible part of the page.
+    function showPlayer() {
+      var box = mediaSlot.getBoundingClientRect();
+      if (box.top >= 56 && box.bottom <= window.innerHeight) return;
+      mediaSlot.scrollIntoView({ block: "start" });
+    }
+
     function select(i, opts) {
       i = (i + total) % total;
       if (i === current) {
-        if (opts && opts.play) mediaSlot.firstChild._play();
+        if (opts && opts.play && !mediaSlot.querySelector(".is-playing")) mediaSlot.firstChild._play();
         return;
       }
       current = i;
       var v = videos[i];
       if (playing && root.contains(playing.media)) playing = null;
 
-      var media = buildMedia(v);
+      var following = (i + 1) % total;
+      var media = buildMedia(v, total > 1 ? {
+        video: videos[following],
+        go: function () {
+          select(following, { play: true });
+        }
+      } : null);
       mediaSlot.textContent = "";
       mediaSlot.appendChild(media);
       mediaSlot.classList.remove("is-swap");
@@ -352,6 +486,11 @@
       meta.hidden = !m;
       desc.textContent = v.description || "";
       desc.hidden = !v.description;
+      desc.classList.remove("is-open");
+      more.textContent = "Read more";
+      more.setAttribute("aria-expanded", "false");
+      fitDescription();
+      page.href = pageOf(v);
       linksSlot.textContent = "";
       linksSlot.appendChild(buildLinks(v));
 
@@ -360,11 +499,6 @@
         if (j === i) t.setAttribute("aria-current", "true");
         else t.removeAttribute("aria-current");
       });
-      var t = thumbs[i];
-      if (rail.scrollWidth > rail.clientWidth) {
-        var left = t.parentNode.offsetLeft - (rail.clientWidth - t.offsetWidth) / 2;
-        rail.scrollTo({ left: Math.max(0, left), behavior: opts && opts.instant ? "auto" : "smooth" });
-      }
       if (!(opts && opts.instant) && history.replaceState) history.replaceState(null, "", "#" + slugOf(v));
       if (opts && opts.play) media._play();
     }
@@ -408,60 +542,43 @@
     };
   }
 
-  // ---------- Index: one line per project ----------
+  // ---------- Start here: hand-picked projects ----------
 
-  function compactLinks(v) {
-    var links = linksFor(v);
-    var list = el("ul", { class: "mini-links", "aria-label": "Links for " + v.title });
-    PLATFORMS.forEach(function (p) {
-      if (!links[p.key] || p.key === "suno") return; // the Index row skips Suno
-      list.appendChild(
-        el("li", null, [
-          el("a", { href: links[p.key], target: "_blank", rel: "noopener", title: p.label, "aria-label": v.title + " on " + p.label }, [icon(p.icon)])
+  function renderPicks(picks, videos) {
+    var root = document.getElementById("picks");
+    if (!root) return;
+    (picks || []).forEach(function (p) {
+      var v = videos.find(function (x) {
+        return slugOf(x) === p.slug;
+      });
+      if (!v) return;
+      root.appendChild(el("li", null, [
+        el("a", { class: "pick", href: pageOf(v) }, [
+          el("span", { class: "pick__img" }, [
+            v.youtube ? el("img", { src: ytThumb(v, p.still || "maxres2"), alt: "", loading: "lazy", decoding: "async" }) : posterNode(v)
+          ]),
+          el("span", { class: "pick__title", text: v.title }),
+          p.note ? el("span", { class: "pick__note", text: p.note }) : null
         ])
-      );
+      ]));
     });
-    return list;
+    if (!root.children.length) root.closest("section").hidden = true;
   }
 
-  function renderIndex(music, films) {
-    var body = document.getElementById("index-list");
-    if (!body) return;
-    body.textContent = "";
+  // ---------- A video's own page ----------
 
-    function group(name, items, emptyText) {
-      body.appendChild(el("li", { class: "index__group label" }, [
-        el("span", { text: name }),
-        el("span", { text: items.length ? items.length + (items.length === 1 ? " title" : " titles") : "In production" })
-      ]));
-      if (!items.length) {
-        body.appendChild(el("li", { class: "index__row index__row--empty" }, [
-          el("span", { class: "index__no label", text: "—" }),
-          el("span", { class: "index__title index__title--empty", text: emptyText })
-        ]));
-        return;
-      }
-      items.forEach(function (v) {
-        var a = el("a", { href: "#" + slugOf(v), class: "index__title" }, [v.title]);
-        a.addEventListener("click", function (e) {
-          if (!showcase) return;
-          var i = showcase.indexOf(slugOf(v));
-          if (i < 0) return;
-          e.preventDefault();
-          document.getElementById("work").scrollIntoView({ behavior: "smooth", block: "start" });
-          showcase.select(i, { play: true });
-        });
-        body.appendChild(el("li", { class: "index__row" }, [
-          el("span", { class: "index__no label", text: pad(v._no) }),
-          a,
-          el("span", { class: "index__year label", text: v.year ? String(v.year) : "" }),
-          compactLinks(v)
-        ]));
-      });
+  function buildVideoPage(root, videos) {
+    var i = videos.findIndex(function (v) {
+      return slugOf(v) === root.dataset.video;
+    });
+    if (i < 0) return;
+    root.textContent = "";
+    root.appendChild(buildMedia(videos[i], videos.length > 1 ? { video: videos[(i + 1) % videos.length] } : null));
+    var links = document.getElementById("video-links");
+    if (links) {
+      links.textContent = "";
+      links.appendChild(buildLinks(videos[i]));
     }
-
-    group("Music videos", music);
-    group("Short films", films, "First short film in production");
   }
 
   function wireChannel(channel) {
@@ -490,6 +607,8 @@
     wireChannel(channel);
 
     var list = videos.slice();
+    var playerRoot = document.getElementById("player");
+    if (playerRoot) buildVideoPage(playerRoot, list);
     var featuredIdx = list.findIndex(function (v) {
       return v.featured;
     });
@@ -497,7 +616,7 @@
       return "#" + slugOf(v) === location.hash;
     });
     showcase = buildShowcase(list, hashIdx >= 0 ? hashIdx : Math.max(0, featuredIdx));
-    renderIndex(music, films);
+    renderPicks(data.startHere, list);
 
     window.addEventListener("hashchange", function () {
       if (!showcase) return;
