@@ -28,6 +28,33 @@
   ],
   "videos": [
     {
+      "slug": "still-on",
+      "type": "series",
+      "title": "Still On?",
+      "part": "Cold open and title sequence",
+      "year": 2026,
+      "date": "2026-12-27",
+      "runtime": "1:42",
+      "credits": "Created by Adam Eivy.",
+      "description": "The cold open and title sequence for “Still On?”\nEpisode 1 streaming for free in your dreams.\nAre we still on for tonight?",
+      "youtube": "GgFbfzRgM7U",
+      "featured": true,
+      "chapters": [
+        {
+          "label": "Cold open",
+          "at": "0:00"
+        },
+        {
+          "label": "Title sequence",
+          "at": "0:12"
+        }
+      ],
+      "links": {
+        "youtube": "https://youtu.be/GgFbfzRgM7U",
+        "x": "https://x.com/antic/status/2137330521881661519"
+      }
+    },
+    {
       "slug": "the-silk-star",
       "type": "music-video",
       "title": "The Silk Star",
@@ -36,7 +63,6 @@
       "runtime": "3:00",
       "description": "Who was the first person you saw doing something that made you think, “I want to do that”? My daughter suggested I make a music video about circus performers, which spawned this idea.",
       "youtube": "TupPO29KIAY",
-      "featured": true,
       "links": {
         "youtube": "https://youtu.be/TupPO29KIAY",
         "x": "https://x.com/antic/status/2134708492267389024",
