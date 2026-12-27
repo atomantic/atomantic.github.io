@@ -430,6 +430,59 @@ body::before {
   color: var(--bg);
 }
 
+.stage__part {
+  margin: 8px 0 0;
+  font-family: var(--italic);
+  font-style: italic;
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.1;
+  color: var(--accent-text);
+}
+.stage__part[hidden],
+.stage__no[hidden] {
+  display: none;
+}
+
+/* Play from a named part: cold open, title sequence */
+.chapters {
+  display: grid;
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.chapter svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: var(--accent-text);
+}
+.chapter__label {
+  flex: 1;
+}
+.chapter__at {
+  color: var(--ink-3);
+}
+.chapter:hover {
+  color: var(--accent-text);
+}
+
 .stage__meta {
   margin: 0 0 10px;
   color: var(--ink-3);
@@ -725,7 +778,64 @@ body::before {
   fill: currentColor;
 }
 
-/* ---------- Every project at once: a wrapping grid, no sideways scrolling ---------- */
+/* ---------- Every project at once: shows and films large, music videos in a wrapping grid ---------- */
+
+.stage__rail {
+  display: grid;
+  gap: clamp(28px, 3.4vw, 44px);
+}
+.group {
+  min-width: 0;
+}
+.group__title {
+  margin: 0 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--display);
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.reel {
+  display: grid;
+  gap: 20px clamp(20px, 3vw, 44px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .reel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.reel .thumb {
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 22px);
+}
+.thumb__text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.reel .thumb__title {
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 0.95;
+}
+.reel .thumb__no {
+  margin: 0;
+}
+.thumb__part {
+  font-family: var(--italic);
+  font-style: italic;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.15;
+  color: var(--ink-2);
+}
 
 .strip {
   display: grid;
@@ -1271,6 +1381,24 @@ body::before {
 
 /* ---------- Narrow screens ---------- */
 
+.nav a.nav__phone {
+  display: none;
+}
+@media (max-width: 900px) {
+  .nav a[href$="#start"] {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .nav a.nav__phone {
+    display: inline;
+  }
+  .nav a[href$="#shows"],
+  .nav a[href$="#music"] {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .masthead .btn__label {
     display: none;
@@ -1288,7 +1416,6 @@ body::before {
     justify-content: flex-end;
     gap: 12px;
   }
-  .nav a[href$="#start"],
   .lead .text-link {
     display: none;
   }

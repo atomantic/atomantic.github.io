@@ -9,9 +9,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "_site");
 const ORIGIN = "https://adameivy.com";
 const SKIP = new Set([".git", ".github", "_site", "node_modules", "tools"]);
-const DEFAULT_CREDITS = "Directed by Adam Eivy. Music by atomantic.";
+const DEFAULT_CREDITS = "Directed by Adam Eivy. Music by atomantic."; // music videos only
 
-const { videos } = JSON.parse(readFileSync(join(ROOT, "data/videos.json"), "utf8"));
+const KINDS = { "music-video": "Music video", "short-film": "Short film", series: "TV series" };
+const isMusic = (v) => (v.type || "music-video") === "music-video";
+
+const catalog = JSON.parse(readFileSync(join(ROOT, "data/videos.json"), "utf8")).videos;
+// Shows and films first, as on the home page.
+const videos = [...catalog.filter((v) => !isMusic(v)), ...catalog.filter(isMusic)];
 const home = readFileSync(join(ROOT, "index.html"), "utf8");
 
 const esc = (s) =>
@@ -19,6 +24,7 @@ const esc = (s) =>
 
 for (const v of videos) {
   if (!/^[a-z0-9-]+$/.test(v.slug || "")) throw new Error(`"${v.title}" needs a slug of lowercase letters, digits and dashes`);
+  if (v.type && !KINDS[v.type]) throw new Error(`"${v.title}" has an unknown type "${v.type}"`);
 }
 if (new Set(videos.map((v) => v.slug)).size !== videos.length) throw new Error("Two videos share a slug");
 
@@ -30,7 +36,7 @@ const pageOf = (v) => `/videos/${v.slug}/`;
 function part(pattern, what) {
   const m = home.match(pattern);
   if (!m) throw new Error(`index.html has no ${what}`);
-  return m[0].replace(/href="#(work|start)"/g, 'href="/#$1"').replace(/href="\.\/"/g, 'href="/"');
+  return m[0].replace(/href="#(work|shows|music|start)"/g, 'href="/#$1"').replace(/href="\.\/"/g, 'href="/"');
 }
 const header = part(/<header class="masthead">[\s\S]*?<\/header>/, "masthead");
 const followBand = part(/<aside class="follow-band"[\s\S]*?<\/aside>/, "follow band");
@@ -38,7 +44,7 @@ const sprite = part(/<svg width="0" height="0"[\s\S]*?<\/symbol>\s*<\/svg>/, "ic
 const fonts = part(/<link\s+rel="stylesheet"\s+href="https:\/\/fonts[\s\S]*?\/>/, "font link");
 
 function describe(v) {
-  const text = (v.description || `A music video by Adam Eivy.`).replace(/\s+/g, " ").trim();
+  const text = (v.description || `${KINDS[v.type || "music-video"]} by Adam Eivy.`).replace(/\s+/g, " ").trim();
   return text.length <= 200 ? text : text.slice(0, 197).replace(/\s+\S*$/, "") + "…";
 }
 
@@ -62,8 +68,10 @@ function runtimeIso(runtime) {
   return m ? `PT${m[1] ? m[1] + "H" : ""}${+m[2]}M${+m[3]}S` : undefined;
 }
 
+const number = (v) => `No. ${String(v.no).padStart(2, "0")}`;
+
 function videoPage(v, i) {
-  const kind = v.type === "short-film" ? "Short film" : "Music video";
+  const kind = KINDS[v.type || "music-video"];
   const url = ORIGIN + pageOf(v);
   const image = absolute(thumb(v));
   const title = `${v.title} | Adam Eivy`;
@@ -73,7 +81,7 @@ function videoPage(v, i) {
   const facts = [
     ["Released", released],
     ["Runtime", v.runtime],
-    ["Credits", v.credits || DEFAULT_CREDITS]
+    ["Credits", v.credits || (isMusic(v) ? DEFAULT_CREDITS : "")]
   ].filter(([, value]) => value);
   const others = [1, 2, 3, 4].map((n) => videos[(i + n) % videos.length]).filter((o, n, all) => o !== v && all.indexOf(o) === n);
   const lyrics = lyricsHtml(v);
@@ -88,6 +96,7 @@ function videoPage(v, i) {
     duration: runtimeIso(v.runtime),
     embedUrl: v.youtube ? `https://www.youtube.com/embed/${v.youtube}` : undefined,
     contentUrl: v.video,
+    isPartOf: v.type === "series" ? { "@type": "TVSeries", name: v.title } : undefined,
     creator: { "@type": "Person", name: "Adam Eivy", url: ORIGIN + "/" }
   };
 
@@ -130,12 +139,14 @@ function videoPage(v, i) {
           <a class="media" href="${esc(watch)}"><img src="${esc(thumb(v))}" alt="Watch ${esc(v.title)}" /></a>
         </div>
         <header class="video__head">
-          <p class="stage__eyebrow"><span class="stage__no label">No. ${String(v.no).padStart(2, "0")}</span><span class="stage__kind label">${kind}</span></p>
+          <p class="stage__eyebrow">${isMusic(v) ? `<span class="stage__no label">${number(v)}</span>` : ""}<span class="stage__kind label">${kind}</span></p>
           <h1 class="video__title" id="video-title">${esc(v.title)}</h1>
+          ${v.part ? `<p class="stage__part">${esc(v.part)}</p>` : ""}
         </header>
         <div class="video__body">
           <div class="video__main">
             ${v.description ? `<p class="video__story">${esc(v.description)}</p>` : ""}
+            <div id="video-chapters"></div>
             <div id="video-links"></div>
           </div>
           <dl class="facts video__facts">
@@ -168,7 +179,7 @@ ${
           <ul class="strip strip--more">
 ${others
   .map(
-    (o) => `            <li><a class="thumb" href="${pageOf(o)}"><span class="thumb__img"><img src="${esc(thumb(o, "sddefault"))}" alt="" loading="lazy" /></span><span class="thumb__no label">No. ${String(o.no).padStart(2, "0")}</span><span class="thumb__title">${esc(o.title)}</span></a></li>`
+    (o) => `            <li><a class="thumb" href="${pageOf(o)}"><span class="thumb__img"><img src="${esc(thumb(o, "sddefault"))}" alt="" loading="lazy" /></span><span class="thumb__no label">${isMusic(o) ? number(o) : KINDS[o.type]}</span><span class="thumb__title">${esc(o.title)}</span></a></li>`
   )
   .join("\n")}
           </ul>
@@ -195,12 +206,10 @@ ${others
 `;
 }
 
-// Release number: the oldest video of each type is No. 01, as on the home page.
-const counts = {};
-for (const v of [...videos].reverse()) {
-  const type = v.type || "music-video";
-  v.no = counts[type] = (counts[type] || 0) + 1;
-}
+// Release number: the oldest music video is No. 01, as on the home page.
+videos.filter(isMusic).forEach((v, i, all) => {
+  v.no = all.length - i;
+});
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT);
