@@ -138,9 +138,11 @@
     ]);
   }
 
-  function playerNode(v) {
+  // `at` is the second to start from (a chapter button), or 0.
+  function playerNode(v, at) {
     if (v.youtube) {
       var params = "autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin);
+      if (at) params += "&start=" + at;
       // Not youtube-nocookie.com: on desktop Chrome its player stalls after a seek or once the
       // first ~30 seconds of buffer run out (Dec 2026). The same embed on youtube.com plays through.
       return el("iframe", {
@@ -153,7 +155,7 @@
     }
     if (v.video) {
       return el("video", {
-        src: v.video,
+        src: v.video + (at ? "#t=" + at : ""),
         poster: v.poster || null,
         controls: true,
         autoplay: true,
@@ -228,7 +230,9 @@
         var btn = el("button", { type: "button", class: "media__play", "aria-label": "Play " + v.title }, [
           el("span", { class: "play-badge" }, [icon("i-play"), el("span", { text: "Play" }), v.runtime ? el("span", { class: "play-badge__time", text: v.runtime }) : null])
         ]);
-        btn.addEventListener("click", play);
+        btn.addEventListener("click", function () {
+          play();
+        });
         media.appendChild(btn);
       } else if (v.links && v.links.x) {
         media.appendChild(
@@ -265,7 +269,9 @@
         up = first;
       }
       var replay = el("button", { type: "button", class: "endcard__replay label", text: "Replay" });
-      replay.addEventListener("click", play);
+      replay.addEventListener("click", function () {
+        play();
+      });
       media.appendChild(posterNode(v));
       media.appendChild(el("div", { class: "endcard" }, [
         up,
@@ -278,10 +284,10 @@
       if (hadFocus) (first || replay).focus({ preventScroll: true });
     }
 
-    function play() {
+    function play(at) {
       stopPlaying();
       media.classList.remove("is-ended");
-      var player = playerNode(v);
+      var player = playerNode(v, at || 0);
       if (!player) return;
       media.textContent = "";
       media.classList.add("is-playing");
@@ -300,6 +306,7 @@
 
   function linksFor(v) {
     var links = Object.assign({}, v.links || {});
+    if (!isMusic(v)) return links; // the artist pages only stand in for a missing track link
     if (!links.spotify && channel.spotify) links.spotify = channel.spotify;
     if (!links.appleMusic && channel.appleMusic) links.appleMusic = channel.appleMusic;
     return links;
@@ -307,7 +314,7 @@
 
   function buildLinks(v) {
     var links = linksFor(v);
-    var list = el("ul", { class: "links", "aria-label": "Listen and share " + v.title });
+    var list = el("ul", { class: "links", "aria-label": "Watch, listen and share " + v.title });
 
     PLATFORMS.forEach(function (p) {
       var url = links[p.key];
@@ -368,21 +375,46 @@
     return bits.join("  ·  ");
   }
 
+  var KINDS = { "music-video": "Music video", "short-film": "Short film", series: "TV series" };
+
   function kindLabel(v) {
-    return v.type === "short-film" ? "Short film" : "Music video";
+    return KINDS[v.type] || KINDS["music-video"];
   }
 
-  // Release number: oldest video in each type is No. 01.
+  function isMusic(v) {
+    return (v.type || "music-video") === "music-video";
+  }
+
+  function seconds(time) {
+    return String(time).split(":").reduce(function (sum, n) {
+      return sum * 60 + Number(n);
+    }, 0);
+  }
+
+  // Buttons that play the video from a named part, such as the title sequence.
+  function buildChapters(v, playFrom) {
+    if (!v.chapters || !v.chapters.length || !(v.youtube || v.video)) return null;
+    return el("ol", { class: "chapters", "aria-label": "Parts of " + v.title }, v.chapters.map(function (c) {
+      var btn = el("button", { type: "button", class: "chapter", "aria-label": "Play " + c.label + " from " + c.at }, [
+        icon("i-play"),
+        el("span", { class: "chapter__label", text: c.label }),
+        el("span", { class: "chapter__at label", text: c.at })
+      ]);
+      btn.addEventListener("click", function () {
+        playFrom(seconds(c.at));
+      });
+      return el("li", null, [btn]);
+    }));
+  }
+
+  // Release number: the oldest music video is No. 01. Shows and films go by their kind instead.
   function numberAll(list) {
-    var counts = {};
-    for (var i = list.length - 1; i >= 0; i--) {
-      var t = list[i].type || "music-video";
-      counts[t] = (counts[t] || 0) + 1;
-      list[i]._no = counts[t];
-    }
+    list.forEach(function (v, i) {
+      v._no = list.length - i;
+    });
   }
 
-  // ---------- Showcase: player, details and a strip of every project ----------
+  // ---------- Showcase: player, details, then shows and films apart from music videos ----------
 
   function buildShowcase(videos, startIndex) {
     var root = document.getElementById("stage");
@@ -397,19 +429,29 @@
     var title = el("h2", { class: "stage__title", id: "stage-title" });
     var prev = el("button", { type: "button", class: "nav-btn", "aria-label": "Previous project" }, [icon("i-prev")]);
     var next = el("button", { type: "button", class: "nav-btn", "aria-label": "Next project" }, [icon("i-next")]);
+    var part = el("p", { class: "stage__part" });
+    var chapterSlot = el("div", { class: "stage__chapters" });
     var meta = el("p", { class: "stage__meta label" });
     var desc = el("p", { class: "stage__desc" });
     var more = el("button", { type: "button", class: "more", "aria-expanded": "false", text: "Read more" });
-    var page = el("a", { class: "text-link stage__page", text: "More about this video" });
+    var page = el("a", { class: "text-link stage__page", text: "More about this" });
     var linksSlot = el("div", { class: "stage__links" });
-    var strip = el("ol", { class: "strip", "aria-label": "All projects" });
+    var reel = el("ol", { class: "reel", "aria-labelledby": "shows-title" });
+    var strip = el("ol", { class: "strip", "aria-labelledby": "music-title" });
 
     var head = el("div", { class: "stage__head" }, [
       el("div", { class: "stage__eyebrow" }, [no, kind]),
-      el("div", { class: "stage__titlerow" }, [title, el("div", { class: "stage__arrows" }, [prev, next])])
+      el("div", { class: "stage__titlerow" }, [title, el("div", { class: "stage__arrows" }, [prev, next])]),
+      part
     ]);
-    var detail = el("div", { class: "stage__detail", "aria-live": "polite" }, [meta, desc, el("p", { class: "stage__more" }, [more, page]), linksSlot]);
-    var rail = el("div", { class: "stage__rail" }, [strip]);
+    var detail = el("div", { class: "stage__detail", "aria-live": "polite" }, [meta, desc, el("p", { class: "stage__more" }, [more, page]), chapterSlot, linksSlot]);
+    function group(id, name, list) {
+      return el("section", { class: "group", id: id, "aria-labelledby": id + "-title" }, [
+        el("h2", { class: "group__title", id: id + "-title", text: name }),
+        list
+      ]);
+    }
+    var rail = el("div", { class: "stage__rail" }, [group("shows", "Shows & films", reel), group("music", "Music videos", strip)]);
 
     root.appendChild(mediaSlot);
     root.appendChild(head);
@@ -417,24 +459,29 @@
     root.appendChild(detail);
 
     videos.forEach(function (v, i) {
+      var music = isMusic(v);
+      var name = el("span", { class: "thumb__title", text: v.title });
+      var tag = el("span", { class: "thumb__no label", text: (music ? "No. " + pad(v._no) : kindLabel(v)) + (v.year ? "  ·  " + v.year : "") });
       var btn = el("a", { class: "thumb", href: pageOf(v), "aria-label": "Play " + v.title }, [
         el("span", { class: "thumb__img" }, [posterNode(v, true)]),
-        el("span", { class: "thumb__no label", text: "No. " + pad(v._no) + (v.year ? "  ·  " + v.year : "") }),
-        el("span", { class: "thumb__title", text: v.title })
+        music ? tag : el("span", { class: "thumb__text" }, [tag, name, v.part ? el("span", { class: "thumb__part", text: v.part }) : null]),
+        music ? name : null
       ]);
       onPlainClick(btn, function () {
         select(i, { play: true });
         showPlayer();
       });
       thumbs.push(btn);
-      strip.appendChild(el("li", null, [btn]));
+      (music ? strip : reel).appendChild(el("li", null, [btn]));
     });
 
     if (!videos.some(function (v) { return v.type === "short-film"; })) {
-      strip.appendChild(el("li", { class: "thumb thumb--soon" }, [
+      reel.appendChild(el("li", { class: "thumb thumb--soon" }, [
         el("span", { class: "thumb__img" }, [el("span", { text: "Short film" })]),
-        el("span", { class: "thumb__no label", text: "In production" }),
-        el("span", { class: "thumb__title", text: "First short film" })
+        el("span", { class: "thumb__text" }, [
+          el("span", { class: "thumb__no label", text: "In production" }),
+          el("span", { class: "thumb__title", text: "First short film" })
+        ])
       ]));
     }
 
@@ -480,7 +527,13 @@
       void mediaSlot.offsetWidth;
       mediaSlot.classList.add("is-swap");
 
-      no.textContent = "No. " + pad(v._no);
+      no.hidden = !isMusic(v);
+      no.textContent = no.hidden ? "" : "No. " + pad(v._no);
+      part.textContent = v.part || "";
+      part.hidden = !v.part;
+      chapterSlot.textContent = "";
+      var chapters = buildChapters(v, media._play);
+      if (chapters) chapterSlot.appendChild(chapters);
       kind.textContent = kindLabel(v);
       title.textContent = v.title;
       var m = metaLine(v);
@@ -576,6 +629,8 @@
     if (i < 0) return;
     root.textContent = "";
     root.appendChild(buildMedia(videos[i], videos.length > 1 ? { video: videos[(i + 1) % videos.length] } : null));
+    var chapters = buildChapters(videos[i], root.firstChild._play);
+    if (chapters) document.getElementById("video-chapters").appendChild(chapters);
     var links = document.getElementById("video-links");
     if (links) {
       links.textContent = "";
@@ -597,18 +652,15 @@
 
   function init(data) {
     var videos = (data && data.videos) || [];
-    var music = videos.filter(function (v) {
-      return (v.type || "music-video") === "music-video";
-    });
-    var films = videos.filter(function (v) {
-      return v.type === "short-film";
+    var music = videos.filter(isMusic);
+    var screen = videos.filter(function (v) {
+      return !isMusic(v);
     });
     numberAll(music);
-    numberAll(films);
     channel = data.channel || {};
     wireChannel(channel);
 
-    var list = videos.slice();
+    var list = screen.concat(music); // the order on the page
     var playerRoot = document.getElementById("player");
     if (playerRoot) buildVideoPage(playerRoot, list);
     var featuredIdx = list.findIndex(function (v) {
@@ -619,6 +671,17 @@
     });
     showcase = buildShowcase(list, hashIdx >= 0 ? hashIdx : Math.max(0, featuredIdx));
     renderPicks(data.startHere, list);
+    // These sections are drawn after the browser has looked for the link's target.
+    if (location.hash === "#shows" || location.hash === "#music") {
+      var target = document.querySelector(location.hash);
+      if (target) {
+        target.scrollIntoView();
+        // Text reflows when the web fonts arrive, which moves the target.
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+          target.scrollIntoView({ behavior: "instant" });
+        });
+      }
+    }
 
     window.addEventListener("hashchange", function () {
       if (!showcase) return;
