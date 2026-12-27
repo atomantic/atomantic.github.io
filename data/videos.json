@@ -1,5 +1,5 @@
 {
-  "_readme": "Catalog for adameivy.com. Videos show in the order listed, so put the newest first. To add one, copy an entry, change the fields and push. `type` is \"music-video\" or \"short-film\". `youtube` is the 11-character video id (the part after youtu.be/); it plays inline and supplies the thumbnail. For a self-hosted file use `video` (an .mp4 URL) and `poster` instead. With neither, the player links out to the X post. `date` (YYYY-MM-DD) is optional. Every key in `links` is optional (without a `spotify` or `appleMusic` track link, that button opens the artist page from `channel`); extra links go in `links.other` as {\"label\", \"url\"}. Set `featured: true` on the one to show large at the top (otherwise the first entry is used). `startHere` lists the picks in the Start here row: `slug`, a one-line `note`, and `still` (maxres1, maxres2 or maxres3, frames YouTube takes from the video).",
+  "_readme": "Catalog for adameivy.com. Videos show in the order listed, so put the newest first. To add one, copy an entry, change the fields and push. `type` is \"music-video\", \"short-film\" or \"series\"; shows and films get their own section above the music videos. For a show, `part` says what the video is and `chapters` ({\"label\", \"at\"}) adds buttons that play from a named part. `youtube` is the 11-character video id (the part after youtu.be/); it plays inline and supplies the thumbnail. For a self-hosted file use `video` (an .mp4 URL) and `poster` instead. With neither, the player links out to the X post. `date` (YYYY-MM-DD) is optional. Every key in `links` is optional (without a `spotify` or `appleMusic` track link, that button opens the artist page from `channel`); extra links go in `links.other` as {\"label\", \"url\"}. Set `featured: true` on the one to show large at the top (otherwise the first entry is used). `startHere` lists the picks in the Start here row: `slug`, a one-line `note`, and `still` (maxres1, maxres2 or maxres3, frames YouTube takes from the video).",
   "channel": {
     "youtube": "https://www.youtube.com/@atomantic",
     "youtubeSubscribe": "https://www.youtube.com/@atomantic?sub_confirmation=1",
@@ -28,6 +28,33 @@
   ],
   "videos": [
     {
+      "slug": "still-on",
+      "type": "series",
+      "title": "Still On?",
+      "part": "Cold open and title sequence",
+      "year": 2026,
+      "date": "2026-12-27",
+      "runtime": "1:42",
+      "credits": "Created by Adam Eivy.",
+      "description": "The cold open and title sequence for “Still On?”\nEpisode 1 streaming for free in your dreams.\nAre we still on for tonight?",
+      "youtube": "GgFbfzRgM7U",
+      "featured": true,
+      "chapters": [
+        {
+          "label": "Cold open",
+          "at": "0:00"
+        },
+        {
+          "label": "Title sequence",
+          "at": "0:12"
+        }
+      ],
+      "links": {
+        "youtube": "https://youtu.be/GgFbfzRgM7U",
+        "x": "https://x.com/antic/status/2137330521881661519"
+      }
+    },
+    {
       "slug": "the-silk-star",
       "type": "music-video",
       "title": "The Silk Star",
@@ -36,7 +63,6 @@
       "runtime": "3:00",
       "description": "Who was the first person you saw doing something that made you think, “I want to do that”? My daughter suggested I make a music video about circus performers, which spawned this idea.",
       "youtube": "TupPO29KIAY",
-      "featured": true,
       "links": {
         "youtube": "https://youtu.be/TupPO29KIAY",
         "x": "https://x.com/antic/status/2134708492267389024",

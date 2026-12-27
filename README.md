@@ -1,12 +1,12 @@
 # atomantic.github.io
 
-Adam Eivy's portfolio of music videos and short films, live at https://adameivy.com.
+Adam Eivy's portfolio of shows, films and music videos, live at https://adameivy.com.
 
 It is a static site: `index.html` (work), `statement.html` (artist statement, bio and press),
 `assets/site.css`, `assets/site.js` and the catalog in `data/videos.json`. On deploy,
 `tools/build.mjs` (plain Node, no dependencies) adds a page for every video at
 `/videos/<slug>/` with its own share preview, and points the home page's share image at the
-featured video. The home page opens on the player and a grid of every project, then the
+featured video. The home page opens on the player, then Shows & films, the Music videos grid, the
 Start here picks and behind-the-scenes links.
 
 ## Add a video or film
@@ -34,16 +34,20 @@ Open `data/videos.json`, copy an entry to the top of `videos`, and fill it in:
 ```
 
 - Order in the file is the order on the page, so put the newest first.
-- `type` is `music-video` or `short-film`. Each type is numbered by release (oldest is No. 01),
-  separately; the grid shows a "First short film" placeholder until one is added.
+- `type` is `music-video`, `short-film` or `series`. Shows and films get their own section above
+  the music videos, with a "First short film" placeholder until one is added. Music videos are
+  numbered by release (oldest is No. 01).
+- For a show, `part` says what the video is ("Cold open and title sequence").
+- Optional `chapters` add buttons that play from a named part:
+  `[{ "label": "Cold open", "at": "0:00" }, { "label": "Title sequence", "at": "1:12" }]`.
 - `youtube` is the video id and drives both the inline player and the thumbnail. For a
   self-hosted file use `video` (an .mp4 URL) plus `poster` instead.
 - `featured: true` puts that entry in the hero. Without it, the first entry is used.
 - `slug` is required and becomes the video's address, so don't change it after release.
 - Add `spotify` and `appleMusic` track links when the song is out. Without them those buttons
-  open the artist page.
-- Optional: `runtime` ("3:42"), `credits` (defaults to "Directed by Adam Eivy. Music by
-  atomantic."), `poster`. Lyrics go in `data/lyrics/<slug>.txt`. Supported `links` keys: `youtube`, `x`,
+  open the artist page (music videos only).
+- Optional: `runtime` ("3:42"), `credits` (music videos default to "Directed by Adam Eivy.
+  Music by atomantic."), `poster`. Lyrics go in `data/lyrics/<slug>.txt`. Supported `links` keys: `youtube`, `x`,
   `spotify`, `appleMusic`, `suno`, `bandcamp`, `soundcloud`, `tiktok`, `instagram`, `vimeo`.
 - `startHere` at the top of the file holds the picks in the Start here row.
 - `channel` at the top of the file sets where every Subscribe and Follow button points.
