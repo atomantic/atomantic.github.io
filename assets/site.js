@@ -625,15 +625,23 @@
       }
     });
 
-    var x0 = null;
+    var x0 = null, y0 = null;
+    function resetSwipe() {
+      x0 = y0 = null;
+    }
     mediaSlot.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) return resetSwipe();
       x0 = e.touches[0].clientX;
+      y0 = e.touches[0].clientY;
     }, { passive: true });
+    mediaSlot.addEventListener("touchcancel", resetSwipe);
     mediaSlot.addEventListener("touchend", function (e) {
       if (x0 == null) return;
       var dx = e.changedTouches[0].clientX - x0;
-      x0 = null;
-      if (Math.abs(dx) > 50 && !mediaSlot.querySelector(".is-playing")) select(current + (dx < 0 ? 1 : -1));
+      var dy = e.changedTouches[0].clientY - y0;
+      resetSwipe();
+      if (e.touches.length || Math.abs(dx) <= 50 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+      if (!mediaSlot.querySelector(".is-playing")) select(current + (dx < 0 ? 1 : -1));
     });
 
     select(startIndex || 0, { instant: true });
