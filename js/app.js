@@ -6,20 +6,30 @@
       // try instead to jump to the same row of the next/prev column (will fall back to latest row)
       var ind = Reveal.getIndices(), // { h: 0, v: 0 } }
         hash = window.location.hash.replace("#/", "").split("/"),
-        $lb;
+        $lb,
+        next;
       // if we are on a lightbox subsection, see if we can go to the next/prev lightbox
-      if (hash.length > 2) {
+      if (
+        hash.length > 2 &&
+        hash.slice(0, 3).every(function (part) {
+          return /^\d+$/.test(part) && Number.isSafeInteger(Number(part));
+        })
+      ) {
+        next = Number(hash[2]) + direction;
         // if we find a next/prev item, click it
-        $lb = document.querySelectorAll(
-          '.lightbox_image[rel="' +
-            hash[0] +
-            hash[1] +
-            (Number(hash[2]) + direction) +
-            '"]'
-        );
+        if (next >= 0) {
+          $lb = document.querySelectorAll(
+            '.lightbox_image[rel="' + hash[0] + hash[1] + next + '"]'
+          );
+        }
       }
       if ($lb && $lb.length) {
-        window.location.href = $lb[0].getAttribute("href");
+        var href = $lb[0].getAttribute("href");
+        if (typeof href === "string" && href.indexOf("#/") === 0) {
+          window.location.href = href;
+          return;
+        }
+        window.location.hash = "#/" + (ind.h + direction) + "/" + ind.v;
       } else {
         window.location.hash = "#/" + (ind.h + direction) + "/" + ind.v;
       }
