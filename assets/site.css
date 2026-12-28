@@ -1440,6 +1440,198 @@ body::before {
   color: var(--on-accent);
 }
 
+/* ---------- Making-of pages ---------- */
+
+.video__making {
+  margin: 20px 0 0;
+}
+.bts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 80px);
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) var(--gutter-r) clamp(40px, 6vw, 80px) var(--gutter);
+}
+.bts > * {
+  min-width: 0;
+}
+.bts__head,
+.bts-intro {
+  display: grid;
+  gap: 12px;
+}
+.bts__head p {
+  margin: 0;
+}
+.bts__top {
+  display: grid;
+  gap: 20px;
+}
+.bts figure {
+  margin: 0;
+}
+.bts img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--video);
+}
+.bts figcaption {
+  padding-top: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.bts figcaption b {
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.bts-text {
+  max-width: 66ch;
+  margin: 20px 0 0;
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+.bts-sub {
+  margin: 36px 0 0;
+  font-family: var(--display);
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.15;
+}
+.bts-hero {
+  display: grid;
+  gap: 16px;
+}
+/* Fills a row with a 4:3 and a 16:9 picture of equal height. */
+@media (min-width: 760px) {
+  .bts-hero {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  }
+}
+.bts-hero img {
+  object-fit: cover;
+}
+.bts-grid,
+.bts-pairs,
+.bts-cast {
+  display: grid;
+  gap: 24px 16px;
+  margin-top: 20px;
+}
+.bts-cast {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 560px) {
+  .bts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .bts-grid:not(.bts-grid--two),
+  .bts-cast {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.bts-grid img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.bts-pair > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.bts-pair img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+/* The finished video is 16:9 with lyrics near the edges, so it is never cropped. */
+.bts-pairs--wide .bts-pair > div {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+}
+.bts-pairs--wide .bts-pair img:last-child {
+  aspect-ratio: 16 / 9;
+}
+.bts-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(170px, 18vw, 250px);
+  gap: 12px;
+  margin-top: 20px;
+  padding-bottom: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.bts-strip figure {
+  scroll-snap-align: start;
+}
+.bts-rules {
+  display: grid;
+  gap: 10px 40px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bts-rules li {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 760px) {
+  .bts-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.bts-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px 4px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.bts-swatches span {
+  display: block;
+  height: clamp(48px, 7vw, 96px);
+  margin-bottom: 6px;
+}
+@media (min-width: 900px) {
+  .bts-swatches {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+.bts-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 760px) {
+  .bts-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bts-steps--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.bts-code {
+  margin-top: 24px !important;
+}
+.bts-code pre {
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: 13px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
 /* ---------- Narrow screens ---------- */
 
 .nav a.nav__phone {

@@ -54,6 +54,15 @@ Open `data/videos.json`, copy an entry to the top of `videos`, and fill it in:
 - `startHere` at the top of the file holds the picks in the Start here row.
 - `channel` at the top of the file sets where every Subscribe and Follow button points.
 
+## Add a making-of page
+
+Write the page body in `data/making/<slug>.html` and put its pictures in `making/<slug>/`. The file
+starts with a comment that holds the page's `title`, `description` and share `image` as JSON; the
+build adds the header, footer and links, and publishes it at `/making/<slug>/`. The video's page
+links to it by itself. For the home page, add it to the Behind the scenes list in `index.html`.
+`be-unreasonably-ambitious.html` shows the parts to reuse (`bts-` classes in `assets/site.css`):
+picture grids, before and after pairs, color swatches, rules and numbered steps.
+
 ## Run locally
 
 ```

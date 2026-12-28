@@ -1,5 +1,5 @@
 // Builds the published site into _site/: a copy of the repository plus one page per video
-// (videos/<slug>/), a share image that follows the featured video, and sitemap.xml.
+// (videos/<slug>/), its making-of page where one is written (making/<slug>/), a share image that follows the featured video, and sitemap.xml.
 // No dependencies. Run: node tools/build.mjs
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -31,6 +31,9 @@ if (new Set(videos.map((v) => v.slug)).size !== videos.length) throw new Error("
 const thumb = (v, name = "maxresdefault") => (v.youtube ? `https://i.ytimg.com/vi/${v.youtube}/${name}.jpg` : v.poster || "");
 const absolute = (url) => new URL(url, ORIGIN + "/").href;
 const pageOf = (v) => `/videos/${v.slug}/`;
+const makingFile = (v) => join(ROOT, "data/making", v.slug + ".html");
+const hasMaking = (v) => existsSync(makingFile(v));
+const makingOf = (v) => `/making/${v.slug}/`;
 
 // Parts of the home page reused on every video page, with links made absolute.
 function part(pattern, what) {
@@ -70,6 +73,61 @@ function runtimeIso(runtime) {
 
 const number = (v) => `No. ${String(v.no).padStart(2, "0")}`;
 
+// Everything around <main>, shared by the video and making-of pages.
+function shell({ title, ogTitle, ogType, description, url, image, ld, skipTo, main }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
+    <link rel="canonical" href="${url}" />
+    <meta name="theme-color" content="#0b0d1c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e9ecf4" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:type" content="${ogType}" />
+    <meta property="og:site_name" content="Adam Eivy" />
+    <meta property="og:title" content="${esc(ogTitle)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:url" content="${url}" />
+    <meta property="og:image" content="${esc(image)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@antic" />
+    <meta name="twitter:creator" content="@antic" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    ${fonts}
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
+  </head>
+  <body>
+    <a class="skip" href="#${skipTo[0]}">${skipTo[1]}</a>
+
+    ${header}
+
+${main}      ${followBand}
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        <p class="label">© ${new Date().getUTCFullYear()} Adam Eivy</p>
+        <a class="label" href="/">← All the work</a>
+      </div>
+    </footer>
+
+    <div class="toast label" id="toast" role="status" aria-live="polite"></div>
+
+    ${sprite}
+
+    <script src="/assets/site.js" defer></script>
+  </body>
+</html>
+`;
+}
+
 function videoPage(v, i) {
   const kind = KINDS[v.type || "music-video"];
   const url = ORIGIN + pageOf(v);
@@ -100,40 +158,16 @@ function videoPage(v, i) {
     creator: { "@type": "Person", name: "Adam Eivy", url: ORIGIN + "/" }
   };
 
-  return `<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>${esc(title)}</title>
-    <meta name="description" content="${esc(describe(v))}" />
-    <link rel="canonical" href="${url}" />
-    <meta name="theme-color" content="#0b0d1c" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#e9ecf4" media="(prefers-color-scheme: light)" />
-    <meta name="color-scheme" content="dark light" />
-    <meta property="og:type" content="video.other" />
-    <meta property="og:site_name" content="Adam Eivy" />
-    <meta property="og:title" content="${esc(v.title)}" />
-    <meta property="og:description" content="${esc(describe(v))}" />
-    <meta property="og:url" content="${url}" />
-    <meta property="og:image" content="${esc(image)}" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@antic" />
-    <meta name="twitter:creator" content="@antic" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    ${fonts}
-    <link rel="stylesheet" href="/assets/site.css" />
-    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
-  </head>
-  <body>
-    <a class="skip" href="#video-title">Skip to the video</a>
-
-    ${header}
-
-    <main>
+  return shell({
+    title,
+    ogTitle: v.title,
+    ogType: "video.other",
+    description: describe(v),
+    url,
+    image,
+    ld,
+    skipTo: ["video-title", "Skip to the video"],
+    main: `    <main>
       <article class="video" aria-labelledby="video-title">
         <div class="video__player" id="player" data-video="${v.slug}">
           <a class="media" href="${esc(watch)}"><img src="${esc(thumb(v))}" alt="Watch ${esc(v.title)}" /></a>
@@ -148,6 +182,7 @@ function videoPage(v, i) {
             ${v.description ? `<p class="video__story">${esc(v.description)}</p>` : ""}
             <div id="video-chapters"></div>
             <div id="video-links"></div>
+            ${hasMaking(v) ? `<p class="video__making"><a class="text-link" href="${makingOf(v)}">How it was made</a></p>` : ""}
           </div>
           <dl class="facts video__facts">
 ${facts.map(([k, value]) => `            <dt class="label">${k}</dt>\n            <dd>${esc(value)}</dd>`).join("\n")}
@@ -186,24 +221,53 @@ ${others
         </section>
       </article>
 
-      ${followBand}
-    </main>
+`
+  });
+}
 
-    <footer class="footer">
-      <div class="footer__inner">
-        <p class="label">© ${new Date().getUTCFullYear()} Adam Eivy</p>
-        <a class="label" href="/">← All the work</a>
-      </div>
-    </footer>
+// data/making/<slug>.html: a comment with { title, description, image } as JSON, then the page body.
+// Its pictures sit in making/<slug>/ and are named without a folder.
+function makingPage(v) {
+  const m = /^<!--([\s\S]*?)-->\s*([\s\S]*)$/.exec(readFileSync(makingFile(v), "utf8"));
+  if (!m) throw new Error(`data/making/${v.slug}.html must start with a comment holding its title, description and image`);
+  const meta = JSON.parse(m[1]);
+  for (const src of [meta.image, ...[...m[2].matchAll(/<img src="([^"]+)"/g)].map((img) => img[1])]) {
+    if (!existsSync(join(ROOT, "making", v.slug, src))) throw new Error(`making/${v.slug}/${src} is missing`);
+  }
+  const url = ORIGIN + makingOf(v);
+  const image = new URL(meta.image, url).href;
+  const headline = `${v.title}: ${meta.title}`;
+  return shell({
+    title: `${headline} | Adam Eivy`,
+    ogTitle: headline,
+    ogType: "article",
+    description: meta.description,
+    url,
+    image,
+    ld: {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline,
+      description: meta.description,
+      image,
+      about: { "@type": "VideoObject", name: v.title, url: ORIGIN + pageOf(v) },
+      author: { "@type": "Person", name: "Adam Eivy", url: ORIGIN + "/" }
+    },
+    skipTo: ["making-title", "Skip to the page"],
+    main: `    <main>
+      <article class="bts" aria-labelledby="making-title">
+        <div class="bts__top">
+          <header class="bts__head">
+            <p class="stage__eyebrow"><span class="stage__no label">Behind the scenes</span><span class="stage__kind label">${esc(meta.title)}</span></p>
+            <h1 class="video__title" id="making-title">${esc(v.title)}</h1>
+            <p><a class="text-link" href="${pageOf(v)}">Watch the video</a></p>
+          </header>
+          ${m[2].trim()}
+        <p><a class="text-link" href="${pageOf(v)}">Watch the finished video</a></p>
+      </article>
 
-    <div class="toast label" id="toast" role="status" aria-live="polite"></div>
-
-    ${sprite}
-
-    <script src="/assets/site.js" defer></script>
-  </body>
-</html>
-`;
+`
+  });
 }
 
 // Release number: the oldest music video is No. 01, as on the home page.
@@ -228,10 +292,13 @@ videos.forEach((v, i) => {
   writeFileSync(join(dir, "index.html"), videoPage(v, i));
 });
 
-const urls = ["/", "/statement.html", ...videos.map(pageOf)];
+const made = videos.filter(hasMaking);
+for (const v of made) writeFileSync(join(OUT, "making", v.slug, "index.html"), makingPage(v));
+
+const urls = ["/", "/statement.html", ...videos.map(pageOf), ...made.map(makingOf)];
 writeFileSync(
   join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}\n</urlset>\n`
 );
 
-console.log(`Built ${videos.length} video pages into _site/`);
+console.log(`Built ${videos.length} video pages and ${made.length} making-of pages into _site/`);
