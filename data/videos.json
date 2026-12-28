@@ -1,5 +1,5 @@
 {
-  "_readme": "Catalog for adameivy.com. Videos show in the order listed, so put the newest first. To add one, copy an entry, change the fields and push. `type` is \"music-video\", \"short-film\" or \"series\"; shows and films get their own section above the music videos. For a show, `part` says what the video is and `chapters` ({\"label\", \"at\"}) adds buttons that play from a named part. `youtube` is the 11-character video id (the part after youtu.be/); it plays inline and supplies the thumbnail. For a self-hosted file use `video` (an .mp4 URL) and `poster` instead. With neither, the player links out to the X post. `date` (YYYY-MM-DD) is optional. Every key in `links` is optional (without a `spotify` or `appleMusic` track link, that button opens the artist page from `channel`); extra links go in `links.other` as {\"label\", \"url\"}. Set `featured: true` on the one to show large at the top (otherwise the first entry is used). `startHere` lists the picks in the Start here row: `slug`, a one-line `note`, and `still` (maxres1, maxres2 or maxres3, frames YouTube takes from the video).",
+  "_readme": "Catalog for adameivy.com. Videos show in the order listed, so put the newest first. To add one, copy an entry, change the fields and push. `type` is \"music-video\", \"short-film\" or \"series\"; shows and films get their own section above the music videos. For a show, `part` says what the video is and `chapters` ({\"label\", \"at\"}) adds buttons that play from a named part. `youtube` is the 11-character video id (the part after youtu.be/); it plays inline and supplies the thumbnail. For a self-hosted file use `video` (an .mp4 URL) and `poster` instead. `vertical` (optional) is the id of a vertical YouTube Short of the same video; it adds Wide / Vertical buttons under the player. With neither `youtube` nor `video`, the player links out to the X post. `date` (YYYY-MM-DD) is optional. Every key in `links` is optional (without a `spotify` or `appleMusic` track link, that button opens the artist page from `channel`); extra links go in `links.other` as {\"label\", \"url\"}. Set `featured: true` on the one to show large at the top (otherwise the first entry is used). `startHere` lists the picks in the Start here row: `slug`, a one-line `note`, and `still` (maxres1, maxres2 or maxres3, frames YouTube takes from the video).",
   "channel": {
     "youtube": "https://www.youtube.com/@atomantic",
     "youtubeSubscribe": "https://www.youtube.com/@atomantic?sub_confirmation=1",
@@ -63,6 +63,7 @@
       "runtime": "3:00",
       "description": "What are you going to do in 2027 to be unreasonably ambitious?\nThis one is pure code-driven animation, with some Blender modeling.",
       "youtube": "gdEhuK9IbRI",
+      "vertical": "-Sp7bW5bXA0",
       "links": {
         "youtube": "https://youtu.be/gdEhuK9IbRI",
         "suno": "https://suno.com/song/cc0533dd-58a6-4387-bc8e-ffeeac67dee1",

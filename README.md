@@ -42,6 +42,8 @@ Open `data/videos.json`, copy an entry to the top of `videos`, and fill it in:
   `[{ "label": "Cold open", "at": "0:00" }, { "label": "Title sequence", "at": "1:12" }]`.
 - `youtube` is the video id and drives both the inline player and the thumbnail. For a
   self-hosted file use `video` (an .mp4 URL) plus `poster` instead.
+- Optional `vertical` is the YouTube id of a vertical version (the part after `/shorts/`). It adds
+  Wide / Vertical buttons under the player.
 - `featured: true` puts that entry in the hero. Without it, the first entry is used.
 - `slug` is required and becomes the video's address, so don't change it after release.
 - Add `spotify` and `appleMusic` track links when the song is out. Without them those buttons
