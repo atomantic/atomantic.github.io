@@ -55,6 +55,24 @@
       }
     },
     {
+      "slug": "be-unreasonably-ambitious",
+      "type": "music-video",
+      "title": "Be Unreasonably Ambitious",
+      "year": 2026,
+      "date": "2026-12-28",
+      "runtime": "3:00",
+      "description": "What are you going to do in 2027 to be unreasonably ambitious?\nThis one is pure code-driven animation, with some Blender modeling.",
+      "youtube": "gdEhuK9IbRI",
+      "links": {
+        "youtube": "https://youtu.be/gdEhuK9IbRI",
+        "suno": "https://suno.com/song/cc0533dd-58a6-4387-bc8e-ffeeac67dee1",
+        "tiktok": "https://www.tiktok.com/@atomantic/video/7724384132410658078",
+        "instagram": "https://www.instagram.com/p/Dhf3z8ms8DZ/",
+        "appleMusic": "https://music.apple.com/us/album/be-unreasonably-ambitious/6852630554?i=6852630555",
+        "spotify": "https://open.spotify.com/track/3wo9bERiGiSqwyVPvXG2CH"
+      }
+    },
+    {
       "slug": "the-silk-star",
       "type": "music-video",
       "title": "The Silk Star",
