@@ -217,6 +217,55 @@
     ]);
   }
 
+  // The same project with its vertical (9:16) cut as the source. YouTube keeps a full-height
+  // cover for Shorts under the name oardefault.
+  function verticalCut(v) {
+    return Object.assign({}, v, {
+      youtube: v.vertical,
+      video: null,
+      poster: "https://i.ytimg.com/vi/" + v.vertical + "/oardefault.jpg",
+      runtime: null
+    });
+  }
+
+  // The player, plus Wide / Vertical buttons when the project has a vertical version.
+  function buildPlayer(v, next) {
+    var media = buildMedia(v, next);
+    var box = el("div", { class: "player" }, [media]);
+    var wide = null;
+    var vertical = null;
+
+    function show(isVertical) {
+      if (media.classList.contains("media--vertical") === isVertical) return;
+      var wasPlaying = media.classList.contains("is-playing");
+      if (wasPlaying) playing = null;
+      var swap = buildMedia(isVertical ? verticalCut(v) : v, next);
+      swap.classList.toggle("media--vertical", isVertical);
+      box.replaceChild(swap, media);
+      media = swap;
+      wide.setAttribute("aria-pressed", String(!isVertical));
+      vertical.setAttribute("aria-pressed", String(isVertical));
+      if (wasPlaying) media._play();
+    }
+
+    if (v.vertical) {
+      wide = el("button", { type: "button", class: "shape shape--wide", "aria-pressed": "true", text: "Wide" });
+      vertical = el("button", { type: "button", class: "shape shape--vertical", "aria-pressed": "false", text: "Vertical" });
+      wide.addEventListener("click", function () {
+        show(false);
+      });
+      vertical.addEventListener("click", function () {
+        show(true);
+      });
+      box.appendChild(el("div", { class: "shapes", role: "group", "aria-label": "Version of " + v.title }, [wide, vertical]));
+    }
+    box._play = function (at) {
+      if (at != null && v.vertical) show(false); // chapter times belong to the wide version
+      media._play(at);
+    };
+    return box;
+  }
+
   // `next` is { video, go }: the project offered when this one ends, and an optional
   // function that plays it in place. Without `go` the card links to its page.
   function buildMedia(v, next) {
@@ -515,7 +564,7 @@
       if (playing && root.contains(playing.media)) playing = null;
 
       var following = (i + 1) % total;
-      var media = buildMedia(v, total > 1 ? {
+      var media = buildPlayer(v, total > 1 ? {
         video: videos[following],
         go: function () {
           select(following, { play: true });
@@ -628,7 +677,7 @@
     });
     if (i < 0) return;
     root.textContent = "";
-    root.appendChild(buildMedia(videos[i], videos.length > 1 ? { video: videos[(i + 1) % videos.length] } : null));
+    root.appendChild(buildPlayer(videos[i], videos.length > 1 ? { video: videos[(i + 1) % videos.length] } : null));
     var chapters = buildChapters(videos[i], root.firstChild._play);
     if (chapters) document.getElementById("video-chapters").appendChild(chapters);
     var links = document.getElementById("video-links");

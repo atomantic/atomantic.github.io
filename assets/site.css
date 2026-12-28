@@ -536,6 +536,53 @@ body::before {
   background: var(--video);
   box-shadow: 0 30px 80px -40px var(--shadow);
 }
+/* Vertical cuts are as tall as the screen allows, with room for the header and the buttons below. */
+.media--vertical {
+  width: min(100%, calc((100svh - 150px) * 9 / 16));
+  min-width: min(100%, 240px);
+  margin-inline: auto;
+  aspect-ratio: 9 / 16;
+}
+.shapes {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.shape {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.shape::before {
+  content: "";
+  width: 16px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.shape--vertical::before {
+  width: 9px;
+  height: 16px;
+}
+.shape:hover,
+.shape[aria-pressed="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.shape[aria-pressed="true"] {
+  background: var(--surface);
+}
 .media img,
 .media iframe,
 .media video {
@@ -686,6 +733,17 @@ body::before {
   font-size: clamp(20px, 2.8vw, 40px);
   line-height: 1;
   text-transform: uppercase;
+}
+.media--vertical .endcard {
+  gap: 28px;
+}
+.media--vertical .endcard__next {
+  flex-direction: column;
+  text-align: center;
+}
+.media--vertical .endcard .follow {
+  flex-wrap: wrap;
+  justify-content: center;
 }
 .endcard__follow {
   display: grid;
