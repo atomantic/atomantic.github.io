@@ -3,7 +3,7 @@
 //
 //   node tools/press-kit.mjs                  refresh the texts and PDF, keep the pictures
 //   node tools/press-kit.mjs <folder>         also add pictures: <folder>/stills/<slug>-1.jpg
-//                                             (the lead still), -2.jpg..., <folder>/headshots/*.jpg
+//                                             (the lead still), -2.jpg...
 //
 // Needs Playwright (for the PDF), ImageMagick's `convert`, `zip` and `unzip`.
 import { execFileSync } from "node:child_process";
@@ -57,8 +57,11 @@ mkdirSync(kit);
 if (existsSync(ZIP)) execFileSync("unzip", ["-q", ZIP, "-d", work]);
 const added = process.argv[2];
 if (added) {
-  for (const dir of ["stills", "headshots"]) if (existsSync(join(added, dir))) cpSync(join(added, dir), join(kit, dir), { recursive: true });
+  cpSync(join(added, "stills"), join(kit, "stills"), { recursive: true });
 }
+// The headshot is the one on the statement page.
+rmSync(join(kit, "headshots"), { recursive: true, force: true });
+cpSync(join(ROOT, "assets/adam-eivy.jpg"), join(kit, "adam-eivy-headshot.jpg"));
 const stills = readdirSync(join(kit, "stills")).sort();
 const missing = projects.filter((v) => !stills.includes(`${v.slug}-1.jpg`)).map((v) => v.slug);
 if (missing.length) throw new Error(`No lead still for: ${missing.join(", ")}`);
@@ -90,7 +93,7 @@ bio.txt                   One sentence, short and full versions
 artist-statement.txt      The artist statement
 projects.txt              Every release with date, runtime, credits and links
 stills/                   Full-size frames, named after the project
-headshots/                Portraits of Adam
+adam-eivy-headshot.jpg    Portrait of Adam
 
 Credit stills as: Adam Eivy, "Project title"
 
@@ -130,7 +133,7 @@ a { color: inherit; text-decoration: none }
 .cover { padding: 0 } .cover img { display: block; width: 100%; height: 100%; object-fit: cover }
 .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #0b0d1c 2%, rgba(11,13,28,.0) 62%) }
 .cover div { position: absolute; left: 72px; bottom: 56px; z-index: 1 } .cover em { font-size: 44px; color: #ffc46b } .cover p { font-size: 19px; margin-top: 10px }
-.two { display: grid; grid-template-columns: 460px 1fr; gap: 60px; align-items: center } .two img { width: 460px; height: 592px; object-fit: cover }
+.two { display: grid; grid-template-columns: 460px 1fr; gap: 60px; align-items: center } .two img { width: 460px; height: 592px; object-fit: cover; object-position: 62% 50% }
 .big { font-size: 22px; line-height: 1.5 } .big + .big { margin-top: 18px }
 dl { display: grid; grid-template-columns: 120px 1fr; gap: 7px 20px; margin-top: 30px } dt { color: #a6a8c4 }
 .quote { font-size: 74px; line-height: 1; margin-bottom: 40px; font-family: "Instrument Serif", serif; font-style: italic; color: #ffc46b }
@@ -142,7 +145,7 @@ dl { display: grid; grid-template-columns: 120px 1fr; gap: 7px 20px; margin-top:
 .contact img { position: absolute; right: 0; top: 0; width: 500px; height: 100%; object-fit: cover; object-position: 72% 50% } .contact p { font-size: 26px } .contact dl { font-size: 20px; margin-top: 36px; grid-template-columns: 160px 1fr; gap: 12px 20px }
 </style></head><body>
 <section class="page cover"><img src="${pic("stills/born-too-soon-1.jpg")}"><div><h1>Adam Eivy</h1><em>We make art to dream bigger.</em><p>Press kit, ${new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}</p></div></section>
-<section class="page two"><img src="${pic("headshots/adam-eivy-portrait.jpg")}"><div><h2>Bio</h2>${longBio.split("\n\n").map((p) => `<p class="big">${esc(p)}</p>`).join("")}
+<section class="page two"><img src="${pic("adam-eivy-headshot.jpg")}"><div><h2>Bio</h2>${longBio.split("\n\n").map((p) => `<p class="big">${esc(p)}</p>`).join("")}
 <dl><dt>Based in</dt><dd>Seattle, Washington</dd><dt>Work</dt><dd>${projects.filter(isMusic).length} music videos, one series, first short films in production</dd><dt>Music</dt><dd>Released as atomantic</dd><dt>Contact</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></dl></div></section>
 <section class="page"><h2>Artist statement</h2><p class="quote">We make art to dream bigger.</p><div class="cols">${statement.map((p) => `<p>${esc(p)}</p>`).join("")}</div></section>
 <section class="page"><h2 style="margin-bottom:24px">${esc(lead.title)}</h2><div class="lead">${leadStills.slice(0, 3).map((s) => `<img src="${pic("stills/" + s)}">`).join("")}</div>
