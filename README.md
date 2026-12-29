@@ -6,8 +6,9 @@ It is a static site: `index.html` (work), `statement.html` (artist statement, bi
 `assets/site.css`, `assets/site.js` and the catalog in `data/videos.json`. On deploy,
 `tools/build.mjs` (plain Node, no dependencies) adds a page for every video at
 `/videos/<slug>/` with its own share preview, and points the home page's share image at the
-featured video. The home page opens on the player, then Shows & films, the Music videos grid, the
-Start here picks and behind-the-scenes links.
+featured video. It also writes an RSS feed of the videos, newest first, at `/feed.xml`.
+The home page opens on the player, then Shows & films, the Music videos grid, the Start here
+picks and behind-the-scenes links.
 
 ## Add a video or film
 
@@ -50,6 +51,7 @@ Open `data/videos.json`, copy an entry to the top of `videos`, and fill it in:
 - `slug` is required and becomes the video's address, so don't change it after release.
 - Add `spotify` and `appleMusic` track links when the song is out. Without them those buttons
   open the artist page (music videos only).
+- `date` ("2026-12-28") is the release date shown on the video's page and used to order the RSS feed.
 - Optional: `runtime` ("3:42"), `credits` (music videos default to "Directed by Adam Eivy.
   Music by atomantic."), `poster`. Lyrics go in `data/lyrics/<slug>.txt`. Supported `links` keys: `youtube`, `x`,
   `spotify`, `appleMusic`, `suno`, `bandcamp`, `soundcloud`, `tiktok`, `instagram`, `vimeo`.
