@@ -200,10 +200,16 @@
     });
   }
 
-  function stopPlaying() {
+  function stopPlaying(restoreFocus) {
     if (!playing) return;
+    var media = playing.media;
+    var hadFocus = media.contains(document.activeElement) || document.activeElement === document.body;
     playing.restore();
     playing = null;
+    if (restoreFocus && hadFocus) {
+      var playButton = media.querySelector(".media__play");
+      if (playButton) playButton.focus({ preventScroll: true });
+    }
   }
 
   function followButtons() {
@@ -624,14 +630,13 @@
     });
 
     root.addEventListener("keydown", function (e) {
-      if (e.target.tagName === "IFRAME") return;
-      if (e.key === "ArrowLeft") {
-        select(current - 1);
-        e.preventDefault();
-      } else if (e.key === "ArrowRight") {
-        select(current + 1);
-        e.preventDefault();
-      }
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var index = thumbs.indexOf(e.target);
+      if (index === -1 && e.target !== prev && e.target !== next) return;
+      e.preventDefault();
+      var direction = e.key === "ArrowLeft" ? -1 : 1;
+      select((index === -1 ? current : index) + direction);
+      if (index !== -1) thumbs[current].focus();
     });
 
     var x0 = null, y0 = null;
@@ -755,7 +760,7 @@
       if (i >= 0) showcase.select(i);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") stopPlaying();
+      if (e.key === "Escape") stopPlaying(true);
     });
   }
 
