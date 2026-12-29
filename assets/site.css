@@ -37,7 +37,7 @@
 }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
+  :root {
     --bg: #e9ecf4;
     --surface: #dde1ee;
     --surface-2: #d0d5e6;
@@ -51,20 +51,6 @@
     --shadow: rgba(18, 21, 43, 0.22);
     color-scheme: light;
   }
-}
-:root[data-theme="light"] {
-  --bg: #e9ecf4;
-  --surface: #dde1ee;
-  --surface-2: #d0d5e6;
-  --ink: #12152b;
-  --ink-2: #464a68;
-  --ink-3: #5e6282;
-  --line: rgba(18, 21, 43, 0.14);
-  --accent: #f0a020;
-  --accent-text: #8a5300;
-  --head-bg: rgba(233, 236, 244, 0.86);
-  --shadow: rgba(18, 21, 43, 0.22);
-  color-scheme: light;
 }
 
 *,

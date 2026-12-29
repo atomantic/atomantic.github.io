@@ -45,6 +45,8 @@ Open `data/videos.json`, copy an entry to the top of `videos`, and fill it in:
 - Optional `vertical` is the YouTube id of a vertical version (the part after `/shorts/`). It adds
   Wide / Vertical buttons under the player.
 - `featured: true` puts that entry in the hero. Without it, the first entry is used.
+- When the featured video changes, update the fallback `og:image` in `index.html` for
+  previews of the source page. The deployment build sets the published image from the catalog.
 - `slug` is required and becomes the video's address, so don't change it after release.
 - Add `spotify` and `appleMusic` track links when the song is out. Without them those buttons
   open the artist page (music videos only).
