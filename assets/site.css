@@ -11,14 +11,15 @@
   --surface: #13162e;
   --ink: #ecebf6;
   --ink-2: #a6a8c4;
-  --ink-3: #7f82a4;
+  --ink-3: #8286aa;
   --line: rgba(236, 235, 246, 0.12);
   --accent: #ffb84d;
   --accent-text: #ffc46b;
+  --focus: #ffb84d;
   --on-accent: #1a1205;
   --video: #05060d;
   --on-video: #f4f3fa;
-  --yt: #ff0033;
+  --yt: #cc0029;
   --on-yt: #ffffff;
   --head-bg: rgba(11, 13, 28, 0.84);
   --shadow: rgba(0, 0, 0, 0.55);
@@ -41,10 +42,11 @@
     --surface: #dde1ee;
     --ink: #12152b;
     --ink-2: #464a68;
-    --ink-3: #5e6282;
+    --ink-3: #565a78;
     --line: rgba(18, 21, 43, 0.14);
     --accent: #f0a020;
     --accent-text: #8a5300;
+    --focus: #8a5300;
     --head-bg: rgba(233, 236, 244, 0.86);
     --shadow: rgba(18, 21, 43, 0.22);
     color-scheme: light;
@@ -90,8 +92,18 @@ h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip {
@@ -628,9 +640,16 @@ body::before {
   border-left: 1px solid rgba(26, 18, 5, 0.35);
   font-variant-numeric: tabular-nums;
 }
-.media__play:hover .play-badge,
-.media__play:focus-visible .play-badge {
+.media__play:hover .play-badge {
   transform: scale(1.05);
+}
+.media__play:focus-visible {
+  outline-offset: -4px;
+}
+.media__play:focus-visible .play-badge {
+  /* Keep a visible indicator even over bright or dark poster art. */
+  outline: 2px solid var(--on-accent);
+  box-shadow: 0 0 0 4px var(--on-video);
 }
 .media__soon {
   position: absolute;
@@ -1647,11 +1666,13 @@ body::before {
 }
 @media (max-width: 480px) {
   .masthead__inner {
-    gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
   }
   .nav {
     justify-content: flex-end;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 2px 8px;
   }
   .lead .text-link {
     display: none;
@@ -1687,6 +1708,21 @@ body::before {
   }
   .stage__media.is-swap .media {
     animation: none;
+  }
+  .media img,
+  .pick__img img,
+  .play-badge,
+  .toast {
+    transition: none;
+  }
+  .media__play:hover ~ img,
+  .pick:hover img,
+  .media__play:hover .play-badge {
+    transform: none;
+  }
+  .toast,
+  .toast.is-on {
+    transform: translateX(-50%);
   }
 }
 

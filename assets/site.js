@@ -494,7 +494,8 @@
       el("div", { class: "stage__titlerow" }, [title, el("div", { class: "stage__arrows" }, [prev, next])]),
       part
     ]);
-    var detail = el("div", { class: "stage__detail", "aria-live": "polite" }, [meta, desc, el("p", { class: "stage__more" }, [more, page]), chapterSlot, linksSlot]);
+    var status = el("div", { class: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+    var detail = el("div", { class: "stage__detail" }, [meta, desc, el("p", { class: "stage__more" }, [more, page]), chapterSlot, linksSlot]);
     function group(id, name, list) {
       return el("section", { class: "group", id: id, "aria-labelledby": id + "-title" }, [
         el("h2", { class: "group__title", id: id + "-title", text: name }),
@@ -507,6 +508,7 @@
     root.appendChild(head);
     root.appendChild(rail);
     root.appendChild(detail);
+    root.appendChild(status);
 
     videos.forEach(function (v, i) {
       var music = isMusic(v);
@@ -551,6 +553,7 @@
     function showPlayer() {
       var box = mediaSlot.getBoundingClientRect();
       if (box.top >= 56 && box.bottom <= window.innerHeight) return;
+      // The root scroll-behavior follows the reduced-motion preference in CSS.
       mediaSlot.scrollIntoView({ block: "start" });
     }
 
@@ -560,6 +563,7 @@
         if (opts && opts.play && !mediaSlot.querySelector(".is-playing")) mediaSlot.firstChild._play();
         return;
       }
+      var initial = current === -1;
       current = i;
       var v = videos[i];
       if (playing && root.contains(playing.media)) playing = null;
@@ -606,6 +610,10 @@
       });
       if (!(opts && opts.instant) && history.replaceState) history.replaceState(null, "", "#" + slugOf(v));
       if (opts && opts.play) media._play();
+      if (!initial) {
+        var year = v.year || (v.date && String(v.date).slice(0, 4));
+        status.textContent = "Now showing " + (no.textContent || kind.textContent) + ": " + v.title + (year ? " (" + year + ")" : "");
+      }
     }
 
     prev.addEventListener("click", function () {
