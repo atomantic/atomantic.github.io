@@ -26,6 +26,8 @@
     <link rel="stylesheet" href="assets/site.css" />
   </head>
   <body>
+    <a class="skip" href="#statement-main">Skip to statement</a>
+
     <header class="masthead">
       <div class="masthead__inner">
         <a class="wordmark" href="./" aria-label="Adam Eivy, home"><span>Adam</span> <span>Eivy</span></a>
@@ -47,14 +49,14 @@
       </div>
     </header>
 
-    <main class="statement">
+    <main class="statement" id="statement-main" tabindex="-1">
       <header class="statement__head">
         <p class="eyebrow label"><span class="dot" aria-hidden="true"></span> Artist statement</p>
         <h1 class="statement__title">We make art to <em>dream bigger.</em></h1>
       </header>
 
       <section class="statement__grid" aria-labelledby="st-label">
-        <p class="statement__label label" id="st-label">Statement</p>
+        <h2 class="statement__label label" id="st-label">Statement</h2>
         <div class="prose">
           <p>
             I make music videos, and now short films, about the questions that keep me up at
@@ -77,7 +79,7 @@
       </section>
 
       <section class="statement__grid" aria-labelledby="bio-label">
-        <p class="statement__label label" id="bio-label">Bio</p>
+        <h2 class="statement__label label" id="bio-label">Bio</h2>
         <div class="bio">
           <figure class="headshot">
             <img src="assets/adam-eivy.jpg" width="512" height="512" alt="Adam Eivy, in black and white, arms crossed, looking toward a window" loading="lazy" />
@@ -96,7 +98,7 @@
       </section>
 
       <section class="statement__grid" aria-labelledby="facts-label">
-        <p class="statement__label label" id="facts-label">At a glance</p>
+        <h2 class="statement__label label" id="facts-label">At a glance</h2>
         <dl class="facts">
           <dt class="label">Based in</dt>
           <dd>Seattle, Washington</dd>
@@ -119,7 +121,7 @@
       </section>
 
       <section class="statement__grid" id="press" aria-labelledby="press-label">
-        <p class="statement__label label" id="press-label">Press and festivals</p>
+        <h2 class="statement__label label" id="press-label">Press and festivals</h2>
         <div class="press">
           <div class="prose prose--plain">
             <p>
