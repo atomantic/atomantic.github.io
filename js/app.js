@@ -4,25 +4,25 @@
   var fnNav = function (direction) {
       // override normal flow of jumping to the first row of the next/prev column
       // try instead to jump to the same row of the next/prev column (will fall back to latest row)
-      var ind = Reveal.getIndices(), // { h: 0, v: 0 } }
-        hash = window.location.hash.replace("#/", "").split("/"),
-        $lb;
+      var ind = Reveal.getIndices(),
+        imageHash = /^#\/(\d+)\/(\d+)\/(\d+)$/.exec(window.location.hash);
       // if we are on a lightbox subsection, see if we can go to the next/prev lightbox
-      if (hash.length > 2) {
-        // if we find a next/prev item, click it
-        $lb = document.querySelectorAll(
+      if (imageHash) {
+        var adjacentImage = document.querySelector(
           '.lightbox_image[rel="' +
-            hash[0] +
-            hash[1] +
-            (Number(hash[2]) + direction) +
+            imageHash[1] +
+            imageHash[2] +
+            (Number(imageHash[3]) + direction) +
             '"]'
         );
+        if (adjacentImage) {
+          window.location.href = adjacentImage.getAttribute("href");
+        } else {
+          window.location.hash = "#/" + ind.h + "/" + ind.v;
+        }
+        return;
       }
-      if ($lb && $lb.length) {
-        window.location.href = $lb[0].getAttribute("href");
-      } else {
-        window.location.hash = "#/" + (ind.h + direction) + "/" + ind.v;
-      }
+      window.location.hash = "#/" + Math.max(0, ind.h + direction) + "/" + ind.v;
     },
     fnNext = function () {
       fnNav(1);
@@ -45,11 +45,6 @@
         window.location.href = "#_";
       });
     });
-    // make sure swipes pass through the lightbox detection nav
-    Reveal.navigateRight = fnNext;
-    Reveal.navigateLeft = fnPrev;
-    Reveal.navigateUp = fnPrev;
-    Reveal.navigateDown = fnNext;
   });
 
   // Configure Reveal
