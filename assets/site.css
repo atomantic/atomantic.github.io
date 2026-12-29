@@ -9,7 +9,6 @@
 :root {
   --bg: #0b0d1c;
   --surface: #13162e;
-  --surface-2: #1b1f3f;
   --ink: #ecebf6;
   --ink-2: #a6a8c4;
   --ink-3: #7f82a4;
@@ -40,7 +39,6 @@
   :root {
     --bg: #e9ecf4;
     --surface: #dde1ee;
-    --surface-2: #d0d5e6;
     --ink: #12152b;
     --ink-2: #464a68;
     --ink-3: #5e6282;
