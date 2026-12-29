@@ -273,6 +273,9 @@
     var canPlay = !!(v.youtube || v.video);
 
     function renderPoster() {
+      // Remember whether focus was inside the media (e.g. on the playing iframe)
+      // so we can restore it to the rebuilt play button instead of dropping to body.
+      var hadFocus = media.contains(document.activeElement);
       media.textContent = "";
       media.classList.remove("is-playing");
       if (canPlay) {
@@ -295,6 +298,10 @@
         );
       }
       media.appendChild(posterNode(v));
+      if (hadFocus) {
+        var playBtn = media.querySelector(".media__play");
+        if (playBtn) playBtn.focus({ preventScroll: true });
+      }
     }
 
     function showEndCard() {
@@ -624,14 +631,22 @@
     });
 
     root.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       if (e.target.tagName === "IFRAME") return;
-      if (e.key === "ArrowLeft") {
-        select(current - 1);
-        e.preventDefault();
-      } else if (e.key === "ArrowRight") {
-        select(current + 1);
-        e.preventDefault();
+      // Only switch videos with the arrow keys when focus is on the thumbnail rail
+      // or the prev/next arrows. Arrows pressed on links/buttons in the detail area
+      // (e.g. the Share button) must not rebuild the links and drop focus to body.
+      var t = e.target;
+      var inRail = reel.contains(t) || strip.contains(t);
+      var onArrows = prev.contains(t) || next.contains(t);
+      if (!inRail && !onArrows) return;
+      var ni = current + (e.key === "ArrowLeft" ? -1 : 1);
+      select(ni);
+      if (inRail) {
+        var idx = (ni + total) % total;
+        if (thumbs[idx]) thumbs[idx].focus({ preventScroll: true });
       }
+      e.preventDefault();
     });
 
     var x0 = null, y0 = null;
