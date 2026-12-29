@@ -69,6 +69,15 @@ links to it by itself. For the home page, add it to the Behind the scenes list i
 `be-unreasonably-ambitious.html` shows the parts to reuse (`bts-` classes in `assets/site.css`):
 picture grids, before and after pairs, color swatches, rules and numbered steps.
 
+## Update the press kit
+
+The press section of `statement.html` links to a zip and a PDF in `assets/press/`. After adding a
+video or changing the bio or statement, save its frames as `<folder>/stills/<slug>-1.jpg` (the lead
+still) and `-2.jpg`, then run `node tools/press-kit.mjs <folder>` and commit `assets/press/`. It
+rewrites the texts and PDF from the catalog and `statement.html` and keeps the pictures already in
+the zip. Update the counts and zip size in the press section by hand. Needs Playwright, ImageMagick,
+`zip` and `unzip`.
+
 ## Run locally
 
 ```
