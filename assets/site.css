@@ -352,8 +352,8 @@ body::before {
 
 @media (min-width: 980px) {
   .stage {
-    /* The player shrinks on short screens so the project strip stays in the first view. */
-    grid-template-columns: minmax(0, min(calc((100svh - 310px) * 16 / 9), 66%)) minmax(280px, 1fr);
+    /* Shrink the player on short screens while keeping it wide enough to use. */
+    grid-template-columns: minmax(0, min(max(420px, calc((100svh - 310px) * 16 / 9)), 66%)) minmax(280px, 1fr);
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
       "media head"
