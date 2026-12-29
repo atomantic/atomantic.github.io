@@ -418,6 +418,7 @@
 
   function metaLine(v) {
     var bits = [];
+    if (v.artist) bits.push(v.artist);
     if (v.year) bits.push(String(v.year));
     else if (v.date) bits.push(String(v.date).slice(0, 4));
     if (v.runtime) bits.push(v.runtime);
