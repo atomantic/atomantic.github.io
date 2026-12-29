@@ -1,5 +1,6 @@
 // Builds the published site into _site/: a copy of the repository plus one page per video
-// (videos/<slug>/), its making-of page where one is written (making/<slug>/), a share image that follows the featured video, and sitemap.xml.
+// (videos/<slug>/), its making-of page where one is written (making/<slug>/), a share image that follows the featured video, sitemap.xml
+// and an RSS feed of the videos (feed.xml).
 // No dependencies. Run: node tools/build.mjs
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -95,6 +96,7 @@ function shell({ title, ogTitle, ogType, description, url, image, ld, skipTo, ma
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@antic" />
     <meta name="twitter:creator" content="@antic" />
+    <link rel="alternate" type="application/rss+xml" title="Adam Eivy" href="/feed.xml" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -113,7 +115,7 @@ ${main}      ${followBand}
 
     <footer class="footer">
       <div class="footer__inner">
-        <p class="label">© ${new Date().getUTCFullYear()} Adam Eivy</p>
+        <p class="label">© ${new Date().getUTCFullYear()} Adam Eivy · <a href="/feed.xml">RSS</a></p>
         <a class="label" href="/">← All the work</a>
       </div>
     </footer>
@@ -299,6 +301,38 @@ const urls = ["/", "/statement.html", ...videos.map(pageOf), ...made.map(makingO
 writeFileSync(
   join(OUT, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}\n</urlset>\n`
+);
+
+// RSS feed, newest first. A video without a date counts as newest, since new entries go on top.
+const FEED_TEXT = "Shows, films and music videos by Adam Eivy. We make art to dream bigger.";
+const feedItem = (v) => {
+  const url = ORIGIN + pageOf(v);
+  const image = absolute(thumb(v));
+  const body = `<p><a href="${url}"><img src="${esc(image)}" alt="${esc(v.title)}" /></a></p>${v.description ? `<p>${esc(v.description)}</p>` : ""}${v.links?.youtube ? `<p><a href="${esc(v.links.youtube)}">Watch on YouTube</a></p>` : ""}`;
+  return `    <item>
+      <title>${esc(v.title)}</title>
+      <link>${url}</link>
+      <guid isPermaLink="true">${url}</guid>
+${v.date ? `      <pubDate>${new Date(v.date + "T12:00:00Z").toUTCString()}</pubDate>\n` : ""}      <category>${KINDS[v.type || "music-video"]}</category>
+      <description>${esc(body)}</description>
+      <media:content url="${esc(image)}" medium="image" />
+    </item>`;
+};
+const newestFirst = [...catalog].sort((a, b) => (b.date || "9999").localeCompare(a.date || "9999"));
+writeFileSync(
+  join(OUT, "feed.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Adam Eivy</title>
+    <link>${ORIGIN}/</link>
+    <atom:link href="${ORIGIN}/feed.xml" rel="self" type="application/rss+xml" />
+    <description>${FEED_TEXT}</description>
+    <language>en-us</language>
+${newestFirst.map(feedItem).join("\n")}
+  </channel>
+</rss>
+`
 );
 
 console.log(`Built ${videos.length} video pages and ${made.length} making-of pages into _site/`);
