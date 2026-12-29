@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vibes (formerly SoliStation)</title>
+    <link rel="canonical" href="https://adameivy.com/vibes/" />
+    <!-- Only without scripts: a refresh would race the script and drop the query and hash. -->
+    <noscript><meta http-equiv="refresh" content="0; url=/vibes/" /></noscript>
+    <script>
+      // Remove the old app's service worker and offline copy, then keep deep links.
+      (async () => {
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.filter((r) => new URL(r.scope).pathname === "/solistation/").map((r) => r.unregister()));
+        } catch {}
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((k) => k.startsWith("solistation-")).map((k) => caches.delete(k)));
+        } catch {}
+        location.replace("/vibes/" + location.search + location.hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <p>SoliStation is now <a href="/vibes/">Vibes</a>.</p>
+  </body>
+</html>
