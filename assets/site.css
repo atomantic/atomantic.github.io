@@ -986,18 +986,6 @@ body::before {
   color: var(--ink);
 }
 
-.thumb--soon {
-  cursor: default;
-}
-.thumb--soon .thumb__img {
-  display: grid;
-  place-items: center;
-  background: var(--surface);
-  color: var(--ink-3);
-  font-family: var(--italic);
-  font-style: italic;
-  font-size: 20px;
-}
 .strip--more {
   padding-top: 20px;
   grid-template-columns: repeat(4, minmax(0, 1fr));

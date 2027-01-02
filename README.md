@@ -36,7 +36,7 @@ Open `data/videos.json`, copy an entry to the top of `videos`, and fill it in:
 
 - Order in the file is the order on the page, so put the newest first.
 - `type` is `music-video`, `short-film` or `series`. Shows and films get their own section above
-  the music videos, with a "First short film" placeholder until one is added. Music videos are
+  the music videos. Music videos are
   numbered by release (oldest is No. 01).
 - For a show, `part` says what the video is ("Cold open and title sequence").
 - Optional `chapters` add buttons that play from a named part:
