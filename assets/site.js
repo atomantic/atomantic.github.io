@@ -533,16 +533,6 @@
       (music ? strip : reel).appendChild(el("li", null, [btn]));
     });
 
-    if (!videos.some(function (v) { return v.type === "short-film"; })) {
-      reel.appendChild(el("li", { class: "thumb thumb--soon" }, [
-        el("span", { class: "thumb__img" }, [el("span", { text: "Short film" })]),
-        el("span", { class: "thumb__text" }, [
-          el("span", { class: "thumb__no label", text: "In production" }),
-          el("span", { class: "thumb__title", text: "First short film" })
-        ])
-      ]));
-    }
-
     more.addEventListener("click", function () {
       var open = desc.classList.toggle("is-open");
       more.setAttribute("aria-expanded", String(open));
