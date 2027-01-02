@@ -27,6 +27,28 @@
   ],
   "videos": [
     {
+      "slug": "inzomnia",
+      "type": "series",
+      "title": "inZomnia",
+      "part": "Title sequence & cold open",
+      "year": 2027,
+      "date": "2027-01-01",
+      "runtime": "1:38",
+      "credits": "Created by Adam Eivy.",
+      "description": "Nearly 17 years ago, I wrote a graphic novel script about a secret government facility in a small town. Its Z-Ray tests infect the townsfolk with a mind-controlling insomnia and allow an entity from an alternate reality to seep into our world. This is the title sequence and cold open.",
+      "youtube": "kiKzSBTBInA",
+      "featured": true,
+      "links": {
+        "youtube": "https://youtu.be/kiKzSBTBInA",
+        "other": [
+          {
+            "label": "Read the story on Substack",
+            "url": "https://antic.substack.com/p/inzomnia-title-sequence-and-cold"
+          }
+        ]
+      }
+    },
+    {
       "slug": "still-on",
       "type": "series",
       "title": "Still On?",
@@ -37,7 +59,6 @@
       "credits": "Created by Adam Eivy.",
       "description": "The cold open and title sequence for “Still On?”\nEpisode 1 streaming for free in your dreams.\nAre we still on for tonight?",
       "youtube": "GgFbfzRgM7U",
-      "featured": true,
       "chapters": [
         {
           "label": "Cold open",
@@ -50,7 +71,13 @@
       ],
       "links": {
         "youtube": "https://youtu.be/GgFbfzRgM7U",
-        "x": "https://x.com/antic/status/2137330521881661519"
+        "x": "https://x.com/antic/status/2137330521881661519",
+        "other": [
+          {
+            "label": "Behind the scenes · The Making Of",
+            "url": "https://www.youtube.com/shorts/sdLNYcMtk7w"
+          }
+        ]
       }
     },
     {
